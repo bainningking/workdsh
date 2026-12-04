@@ -1,6 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { Context, Service } from '@deepseek-ai/cordis';
 import { ApiSessionNotFound } from '@deepseek-ai/dsh-api-session-controller';
+import {
+  SessionPersistenceNotFoundError,
+  type SessionInspection,
+} from '@deepseek-ai/dsh-session-persistence';
 import type {
   SessionCreateRequest,
   SessionCreateValue,
@@ -396,7 +400,7 @@ export interface SessionAccessBridgeConfig {
 
 /** Trusted Host ingress for WorkDSH Session creation and resume. */
 export class SessionAccessBridge extends Service {
-  static inject = ['sessionController', 'workdshIdentity', 'workdshAccess', 'workdshAudit'];
+  static inject = ['sessionController', 'sessionPersistence', 'workdshIdentity', 'workdshAccess', 'workdshAudit'];
   private readonly runtimeId: string;
   private readonly isolation: RuntimeBindingRequest['isolation'];
 
@@ -413,10 +417,12 @@ export class SessionAccessBridge extends Service {
     if (request.sessionId !== undefined && !this.ctx.workdshAccess.sessionOwner(String(sessionId))) {
       let exists = false;
       try {
-        await this.ctx.sessionController.inspect(sessionId, signal);
+        await this.readInspection(sessionId, signal);
         exists = true;
       } catch (error) {
-        if (!(error instanceof ApiSessionNotFound) && !hasErrorCode(error, 'session/not-found')) throw error;
+        if (!(error instanceof ApiSessionNotFound)
+          && !(error instanceof SessionPersistenceNotFoundError)
+          && !hasErrorCode(error, 'session/not-found')) throw error;
       }
       if (exists) {
         await this.audit(actor, 'session.create', 'denied', 'access/unbound-session-adoption');
@@ -444,8 +450,22 @@ export class SessionAccessBridge extends Service {
     }
   }
 
+  /**
+   * Read a Session's immutable header and validated event log without resuming an Agent.
+   * DSH 0.2.2 moved this read from SessionController to the persistence service.
+   */
+  private async readInspection(sessionId: SessionId, signal?: AbortSignal): Promise<SessionInspection> {
+    const handle = await this.ctx.sessionPersistence.open(sessionId, 'read', signal === undefined ? undefined : { signal });
+    try {
+      const { events } = await handle.read(0, undefined, signal === undefined ? undefined : { signal });
+      return { meta: handle.header, inheritedEventCount: handle.inheritedEventCount, events };
+    } finally {
+      await handle.close();
+    }
+  }
+
   /** Private enterprise Session reads never inherit admin or material-sharing grants. */
-  async inspect(sessionId: SessionId, signal?: AbortSignal): Promise<Awaited<ReturnType<Context['sessionController']['inspect']>>> {
+  async inspect(sessionId: SessionId, signal?: AbortSignal): Promise<SessionInspection> {
     signal?.throwIfAborted();
     const actor = await this.ctx.workdshIdentity.resolve({ sessionId: String(sessionId) }, signal);
     const personal = this.ctx.workdshIdentity.profile().organization.kind === 'personal';
@@ -453,7 +473,7 @@ export class SessionAccessBridge extends Service {
     if (!personal && !(unbound && this.canBindFixedMemberSession(actor))) {
       this.assertPrivateSessionOwner(actor, String(sessionId));
     }
-    const result = await this.ctx.sessionController.inspect(sessionId, signal);
+    const result = await this.readInspection(sessionId, signal);
     signal?.throwIfAborted();
     if (!personal) {
       const current = await this.ctx.workdshIdentity.resolve({ sessionId: String(sessionId) }, signal);

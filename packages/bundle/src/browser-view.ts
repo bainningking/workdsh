@@ -6,6 +6,26 @@ import type {} from '@deepseek-ai/dsh-tools';
 import type {} from '@deepseek-ai/dsh-agent';
 import type {} from '@deepseek-ai/dsh-attachment';
 
+
+/**
+ * DSH 0.2.2 executes a batch of raw model calls; a single-call helper keeps the
+ * browser-view call sites readable and correlates the outcome by callId.
+ */
+async function executeTool(
+  ctx: Context,
+  name: string,
+  args: unknown,
+  agent: Parameters<Context['tools']['execute']>[0]['agent'],
+  signal: AbortSignal,
+) {
+  const batch = await ctx.tools.execute({
+    calls: [{ type: 'tool-call', id: ToolCallId(`workdsh-browser-${randomUUID()}`), name, arguments: JSON.stringify(args ?? {}) }],
+    ...(agent === undefined ? {} : { agent }),
+    signal,
+  });
+  return batch.results[0]?.result;
+}
+
 export const browserViewPath = '/api/workdsh-agent-browser';
 const browserPrefix = 'mcp__playwright-mcp__browser_';
 const screenshotName = `${browserPrefix}take_screenshot`;
@@ -110,16 +130,9 @@ export function registerBrowserView(ctx: Context): void {
     const preceding = queues.get(sessionId) ?? Promise.resolve();
     const queued = preceding.catch(() => undefined).then(async () => {
       if (disposed || controller.signal.aborted || frames.get(sessionId) !== frame) return;
-      const screenshot = await ctx.tools.execute({
-        callId: ToolCallId(`workdsh-browser-view-${randomUUID()}`),
-        rootCallId: exec.rootCallId,
-        parent: exec.token,
-        name: screenshotName,
-        arguments: {},
-        agent: exec.agent,
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]),
-      });
-      if (disposed || controller.signal.aborted) return;
+      const screenshot = await executeTool(ctx, screenshotName, {},
+        exec.agent, AbortSignal.any([controller.signal, AbortSignal.timeout(15_000)]));
+      if (!screenshot || disposed || controller.signal.aborted) return;
       const current = frames.get(sessionId);
       if (current !== frame) return;
       // MCP keeps its canonical raw image even when the active model route is
@@ -166,11 +179,8 @@ export function registerBrowserView(ctx: Context): void {
         const action = browserActionCall(body.action);
         const agent = agents.get(sessionId);
         if (!action || !agent || !frames.has(sessionId)) return Response.json({ error: 'Browser action unavailable' }, { status: 400 });
-        const result = await ctx.tools.execute({
-          callId: ToolCallId(`workdsh-browser-input-${randomUUID()}`), name: action.name,
-          arguments: action.arguments, agent, signal: AbortSignal.timeout(20_000),
-        });
-        if (result.isError) return Response.json({ error: 'Browser action failed' }, { status: 502 });
+        const result = await executeTool(ctx, action.name, action.arguments, agent, AbortSignal.timeout(20_000));
+        if (!result || result.isError) return Response.json({ error: 'Browser action failed' }, { status: 502 });
       }
       const frame = frames.get(sessionId) ?? null;
       const unchanged = frame !== null && body?.afterRevision === frame.revision;

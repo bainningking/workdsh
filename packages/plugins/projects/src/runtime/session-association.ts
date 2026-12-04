@@ -1,5 +1,7 @@
 import type { Context } from '@deepseek-ai/cordis';
 import type {} from '@deepseek-ai/dsh-api-session-controller';
+import type {} from '@deepseek-ai/dsh-session-persistence';
+import type { SessionPersistence } from '@deepseek-ai/dsh-session-persistence';
 import { assertActorContext } from 'workdsh-contracts';
 import type { ActorContext, IdentityService, RuntimeBindingService, SessionOwnerBinding } from 'workdsh-contracts';
 import type { ProjectTaskLink } from 'workdsh-contracts/projects';
@@ -13,17 +15,20 @@ export async function assertSessionAssociationAccess(ctx: Context, actor: ActorC
   assertActorContext(actor);
   const access = ctx.get('workdshAccess') as RuntimeBindingService | undefined;
   const identity = ctx.get('workdshIdentity') as IdentityService | undefined;
-  const controller = ctx.get('sessionController') as Context['sessionController'] | undefined;
-  const protectedSessions = ctx.get('workdshSessionAccess') as Pick<Context['sessionController'], 'inspect'> | undefined;
-  if (!access || !identity || !controller) throw new Error('projects/session-authority-unavailable');
+  const persistence = ctx.get('sessionPersistence') as SessionPersistence | undefined;
+  const protectedSessions = ctx.get('workdshSessionAccess') as { inspect(sessionId: string, signal?: AbortSignal): Promise<unknown> } | undefined;
+  if (!access || !identity || !persistence) throw new Error('projects/session-authority-unavailable');
   const resolved = await identity.resolve({ sessionId }, signal);
   if (resolved.principalId !== actor.principalId || resolved.organizationId !== actor.organizationId
     || identity.membership(actor.organizationId, actor.principalId)?.state !== 'active') throw new Error('projects/session-access-denied');
   const prior = access.sessionOwner(sessionId);
   if (prior && !ownedBy(prior, actor)) throw new Error('projects/session-access-denied');
   if (!prior && identity.profile().organization.kind !== 'personal' && !protectedSessions) throw new Error('projects/session-access-denied');
-  const inspector = protectedSessions ?? controller;
-  try { await inspector.inspect(sessionId as Parameters<typeof controller.inspect>[0], signal); }
+  try {
+    // Prefer the access bridge, which rechecks ownership; otherwise open a native read handle.
+    if (protectedSessions) await protectedSessions.inspect(sessionId, signal);
+    else { const handle = await persistence.open(sessionId as never, 'read', { signal }); await handle.close(); }
+  }
   catch (cause) { signal?.throwIfAborted(); throw new Error('projects/session-unavailable', { cause }); }
   signal?.throwIfAborted();
   const current = await identity.resolve({ sessionId }, signal);
