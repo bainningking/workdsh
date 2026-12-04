@@ -52,6 +52,7 @@ test('assigned assets materialize once, block, and report what actually landed',
     assert.equal(installed.state, 'INSTALLED');
     assert.equal(installed.policy, 'REQUIRED');
     assert.equal(installed.kind, 'SKILL');
+    assert.equal(installed.name, '周报助手');
     assert.ok(installed.path.endsWith(join('skill', 'asset-skill-1', '1.0.0')));
     assert.equal(await readFile(join(installed.path, 'SKILL.md'), 'utf8'), '# 周报助手\n汇总本周提交');
     assert.equal(await readFile(join(installed.path, 'manifest.json'), 'utf8'), asset().manifest);

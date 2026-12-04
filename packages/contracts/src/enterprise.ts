@@ -41,6 +41,7 @@ export interface EnterpriseResourceBundle {
 /** Local materialization result for one asset, independent of how it is consumed. */
 export interface EnterpriseResourceState {
   assetId: string;
+  name: string;
   kind: EnterpriseResourceAsset['kind'];
   version: string;
   policy: EnterpriseResourceAsset['policy'];

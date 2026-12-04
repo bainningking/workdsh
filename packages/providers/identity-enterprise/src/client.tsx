@@ -10,6 +10,12 @@ import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots';
 type AccountStatus = { displayName: string; email: string; organizationName: string; role: 'OWNER' | 'ADMIN' | 'MEMBER'; desktop?: boolean };
 type SyncRow = { sessionId: string; recordCount: number; acknowledged: number; pending: boolean; deletePending: boolean; deleted: boolean; error: string | null };
 type SyncStatus = { desktop: true; sessions: SyncRow[] };
+type ResourceRow = { assetId: string; name: string; kind: 'SKILL' | 'EXPERT' | 'CONNECTOR'; version: string;
+  policy: 'REQUIRED' | 'OPTIONAL' | 'BLOCKED'; state: 'INSTALLED' | 'BLOCKED' | 'REMOVED' | 'FAILED'; error: string | null };
+type ResourceStatus = { revision: number; syncedAt: number | null; error: string | null; assets: ResourceRow[] };
+const kindLabel = { SKILL: '技能', EXPERT: '专家', CONNECTOR: '连接器' } as const;
+const policyLabel = { REQUIRED: '必装', OPTIONAL: '可选', BLOCKED: '禁用' } as const;
+const stateLabel = { INSTALLED: '已安装', BLOCKED: '已禁用', REMOVED: '已移除', FAILED: '失败' } as const;
 const style = { maxWidth: 480, color: 'var(--dsw-alias-label-primary)', fontFamily: 'inherit' };
 const button = { padding: '9px 16px', borderRadius: 10, border: '1px solid var(--dsw-alias-border-l2)', background: 'var(--dsw-alias-bg-layer-2)', color: 'inherit', font: 'inherit', cursor: 'pointer' };
 
@@ -17,6 +23,8 @@ function Account(_props: PropsRuntime<'settings.section'>) {
   const [desktop, setDesktop] = useState(false);
   const [sync, setSync] = useState<SyncStatus>();
   const [syncError, setSyncError] = useState('');
+  const [resources, setResources] = useState<ResourceStatus>();
+  const [resourceError, setResourceError] = useState('');
   const [account, setAccount] = useState<AccountStatus>();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -51,6 +59,29 @@ function Account(_props: PropsRuntime<'settings.section'>) {
     void load(); const timer = setInterval(() => { void load(); }, 10000);
     return () => { clearInterval(timer); lifetime.abort(); };
   }, [desktop]);
+  const refreshResources = async (signal?: AbortSignal) => {
+    const response = await fetch('/api/workdsh-enterprise-resources', { credentials: 'same-origin', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error('资源状态未确认。');
+    const value = await response.json() as ResourceStatus;
+    if (!Number.isSafeInteger(value.revision) || !Array.isArray(value.assets)) throw new Error('资源状态无效。');
+    setResources(value); setResourceError('');
+  };
+  useEffect(() => {
+    if (!desktop || !account) return;
+    const lifetime = new AbortController();
+    const load = () => refreshResources(lifetime.signal).catch(() => { if (!lifetime.signal.aborted) setResourceError('资源状态未确认，请检查企业登录和网络。'); });
+    void load(); const timer = setInterval(() => { void load(); }, 20000);
+    return () => { clearInterval(timer); lifetime.abort(); };
+  }, [desktop, account]);
+  const syncResources = async () => {
+    setBusy(true); setResourceError('');
+    try {
+      const response = await fetch('/api/workdsh-enterprise-resources', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(60000) });
+      if (!response.ok) throw new Error('资源同步未确认。');
+      await refreshResources();
+    } catch { setResourceError('资源同步未确认，请检查登录和网络后重试。'); }
+    finally { setBusy(false); }
+  };
   const syncAction = async (action: 'retry' | 'delete', sessionId?: string) => {
     setBusy(true); setSyncError('');
     try {
@@ -85,6 +116,20 @@ function Account(_props: PropsRuntime<'settings.section'>) {
       </div>
       <button style={{ ...button, marginTop: 16 }} disabled={busy} onClick={() => void logout()}>{busy ? '正在退出…' : '退出企业账号'}</button>
     </> : <div><p>企业插件已安装。连接公司后台并登录后，才会启用企业账号和权限。个人数据不会自动复制到企业空间。</p><button style={button} onClick={() => window.location.assign('workdsh://entry')}>连接企业</button></div>}
+    {desktop && account && <section aria-label="企业分配资源" style={{ marginTop: 24 }}>
+      <h2 style={{ fontSize: 18 }}>企业分配资源</h2>
+      <p style={{ lineHeight: 1.7, color: 'var(--dsw-alias-label-secondary)' }}>管理员分配的技能、专家与连接器会落到本机受管目录；必装项不可在本地卸载，禁用项不落地。这里只展示状态，不改变个人的技能与连接器设置。</p>
+      <button style={button} disabled={busy} onClick={() => void syncResources()}>{busy ? '正在同步…' : '立即同步'}</button>
+      {resources && <p role="status">清单版本 {resources.revision}{resources.syncedAt ? ` · 上次同步 ${new Date(resources.syncedAt).toLocaleString()}` : ''}</p>}
+      {resources?.assets.map(row => <div key={row.assetId} style={{ marginTop: 12, borderTop: '1px solid var(--dsw-alias-border-l2)', paddingTop: 12 }}>
+        <strong>{row.name}</strong>
+        <p style={{ color: 'var(--dsw-alias-label-secondary)' }}>{kindLabel[row.kind]} · {row.version} · {policyLabel[row.policy]} · {stateLabel[row.state]}</p>
+        {row.error && <p role="alert">{row.error}</p>}
+      </div>)}
+      {resources && resources.assets.length === 0 && <p>当前没有分配给你的资源。</p>}
+      {resources?.error && <p role="alert">{resources.error}</p>}
+      {resourceError && <p role="alert">{resourceError}</p>}
+    </section>}
     {desktop && account && <section aria-label="企业正文同步" style={{ marginTop: 24 }}>
       <h2 style={{ fontSize: 18 }}>企业正文同步</h2>
       <p style={{ lineHeight: 1.7, color: 'var(--dsw-alias-label-secondary)' }}>同步用户与助手已显示的文字；不上传思考、工具轨迹或附件。失败时本地记录保留，可重试。已同步正文由本组织有权限的管理员只读查看。</p>

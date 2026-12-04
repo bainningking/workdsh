@@ -11,6 +11,7 @@ import { DesktopAuthority, DesktopAuthorityError } from './desktop-authority.js'
 import { readProtectedFile } from './protected-file.js';
 
 interface StoredAsset {
+  name: string;
   kind: EnterpriseResourceAsset['kind'];
   version: string;
   checksum: string;
@@ -160,21 +161,21 @@ export class DesktopResourceSync {
               await rm(join(this.root, asset.kind.toLowerCase(), asset.assetId), { recursive: true, force: true });
               delivered.push({ assetId: asset.assetId, version: asset.version, state: 'REMOVED' });
             }
-            this.state.assets[asset.assetId] = { kind: asset.kind, version: asset.version, checksum: asset.checksum, policy: asset.policy, state: 'BLOCKED', path: null, error: null };
+            this.state.assets[asset.assetId] = { name: asset.name, kind: asset.kind, version: asset.version, checksum: asset.checksum, policy: asset.policy, state: 'BLOCKED', path: null, error: null };
             continue;
           }
           const unchanged = previous && previous.state === 'INSTALLED' && previous.checksum === asset.checksum &&
             previous.version === asset.version && previous.path && previous.path.startsWith(this.root + sep);
           if (unchanged) {
-            this.state.assets[asset.assetId] = { ...previous, kind: asset.kind, policy: asset.policy, error: null };
+            this.state.assets[asset.assetId] = { ...previous, name: asset.name, kind: asset.kind, policy: asset.policy, error: null };
             continue;
           }
           try {
             const directory = await this.materialize(asset);
-            this.state.assets[asset.assetId] = { kind: asset.kind, version: asset.version, checksum: asset.checksum, policy: asset.policy, state: 'INSTALLED', path: directory, error: null };
+            this.state.assets[asset.assetId] = { name: asset.name, kind: asset.kind, version: asset.version, checksum: asset.checksum, policy: asset.policy, state: 'INSTALLED', path: directory, error: null };
             delivered.push({ assetId: asset.assetId, version: asset.version, state: 'INSTALLED' });
           } catch (error) {
-            this.state.assets[asset.assetId] = { kind: asset.kind, version: asset.version, checksum: asset.checksum, policy: asset.policy, state: 'FAILED', path: null,
+            this.state.assets[asset.assetId] = { name: asset.name, kind: asset.kind, version: asset.version, checksum: asset.checksum, policy: asset.policy, state: 'FAILED', path: null,
               error: error instanceof Error ? error.message : '资源写入失败。' };
           }
         }
@@ -216,6 +217,7 @@ export class DesktopResourceSync {
   private snapshot(): EnterpriseResourceStatus {
     const assets: EnterpriseResourceState[] = Object.entries(this.state.assets).map(([assetId, stored]) => ({
       assetId,
+      name: stored.name,
       kind: stored.kind,
       version: stored.version,
       policy: stored.policy,
