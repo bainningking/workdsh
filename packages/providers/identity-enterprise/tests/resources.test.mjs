@@ -5,7 +5,7 @@ import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DesktopResourceSync } from '../dist/desktop-resources.js';
+import { DesktopResourceSync, parseSubmission } from '../dist/desktop-resources.js';
 
 const checksum = value => createHash('sha256').update(value).digest('hex');
 
@@ -137,4 +137,22 @@ test('an unsafe payload path fails closed without replacing a good copy', async 
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test('submission files are validated and normalized before upload', () => {
+  const valid = parseSubmission(JSON.stringify({
+    kind: 'CONNECTOR', name: 'TAPD 连接器', version: '1.2.0', description: '同步需求',
+    changelog: '支持分页', manifest: { entry: 'connector.json' },
+    payload: { files: { 'connector.json': '{"url":"https://example"}' } },
+  }));
+  assert.equal(valid.kind, 'CONNECTOR');
+  assert.equal(valid.manifest, '{"entry":"connector.json"}');
+  assert.equal(JSON.parse(String(valid.payload)).files['connector.json'], '{"url":"https://example"}');
+  assert.equal(valid.expectedRevision, 0);
+
+  assert.throws(() => parseSubmission('not json'), /不是合法 JSON/);
+  assert.throws(() => parseSubmission(JSON.stringify({ kind: 'PLUGIN', name: 'x', version: '1.0.0', manifest: {}, payload: {} })), /kind/);
+  assert.throws(() => parseSubmission(JSON.stringify({ kind: 'SKILL', name: 'x', version: '../1', manifest: {}, payload: {} })), /version/);
+  assert.throws(() => parseSubmission(JSON.stringify({ kind: 'SKILL', name: 'x', version: '1.0.0', payload: {} })), /manifest/);
+  assert.throws(() => parseSubmission(JSON.stringify({ kind: 'SKILL', name: 'x', version: '1.0.0', manifest: {}, payload: { files: { ['a'.repeat(600 * 1024)]: '' } } })), /payload/);
 });

@@ -128,6 +128,14 @@ export class DesktopAuthority {
     await this.request('/resources/installations', 'POST',
       { deviceId: this.config.deviceId, installations }, signal);
   }
+  /** Submit a member-authored asset for administrator review; the device is bound by the bridge. */
+  async submitResource(input: Record<string, unknown>, signal?: AbortSignal): Promise<unknown> {
+    await this.account(signal);
+    const value = await this.request('/resources/submissions', 'POST',
+      { ...input, deviceId: this.config.deviceId }, signal);
+    await this.account(signal);
+    return value;
+  }
   async collaborationBinding(signal?: AbortSignal): Promise<{url:string;authorization:string}> {
     await this.account(signal);
     const binding = await this.credentials();

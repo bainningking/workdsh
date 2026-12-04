@@ -7,7 +7,7 @@ import type { SessionInspection } from '@deepseek-ai/dsh-session-persistence';
 import { EnterpriseMemberIdentity } from './member-identity.js';
 import { DesktopAuthority, type EnterpriseDesktopConfig } from './desktop-authority.js';
 import { DesktopBodySync, observeDesktopSessions } from './desktop-body-sync.js';
-import { DesktopResourceSync } from './desktop-resources.js';
+import { DesktopResourceSync, parseSubmission } from './desktop-resources.js';
 export type { EnterpriseDesktopConfig } from './desktop-authority.js';
 
 declare module '@deepseek-ai/cordis' { interface Context { workdshIdentity: IdentityService; workdshEnterprise: EnterpriseService } }
@@ -55,6 +55,22 @@ export default class EnterpriseDesktopIdentity extends Service implements Identi
         if (request.method === 'POST') await this.resources.sync();
         return Response.json(await this.resources.status(request.signal), { headers: { 'cache-control': 'no-store' } });
       } catch { return Response.json({ error: '资源同步未确认，请检查企业登录和网络。' }, { status: 502, headers: { 'cache-control': 'no-store' } }); }
+    });
+    register('/api/workdsh-enterprise-resources/submission', ['POST'], async request => {
+      try { await this.resolve(undefined, request.signal); }
+      catch { return Response.json({ error: '企业认证未确认，请重新登录。' }, { status: 401, headers: { 'cache-control': 'no-store' } }); }
+      let input: Record<string, unknown>;
+      try { input = parseSubmission(await request.text()); }
+      catch (error) {
+        const message = error instanceof Error ? error.message : '提交文件无效。';
+        return Response.json({ error: message }, { status: 400, headers: { 'cache-control': 'no-store' } });
+      }
+      try {
+        const created = await this.authority.submitResource(input, request.signal);
+        return Response.json(created, { headers: { 'cache-control': 'no-store' } });
+      } catch {
+        return Response.json({ error: '提交未确认，请检查企业登录和网络。' }, { status: 502, headers: { 'cache-control': 'no-store' } });
+      }
     });
     register('/api/workdsh-enterprise-sync', ['GET', 'POST'], async request => {
       try {

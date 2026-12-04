@@ -121,7 +121,7 @@ export async function startEnterpriseAuthority(login: EnterpriseLogin, deviceId:
     // Distribution reads and reports are member-authorized; the bridge never
     // returns the member token, and every POST is bound to this Desktop device.
     const resources = !url.search && ((req.method === 'GET' && url.pathname === '/resources/bundle') ||
-      (req.method === 'POST' && ['/resources/heartbeat', '/resources/installations'].includes(url.pathname)))
+      (req.method === 'POST' && ['/resources/heartbeat', '/resources/installations', '/resources/submissions'].includes(url.pathname)))
     if (!auth && !ingest && !collaboration && !extension && !resources) { reject(404, 'Unknown Desktop operation'); return }
     let current: EnterpriseMember
     try { current = await login.verify() } catch {
@@ -166,7 +166,8 @@ export async function startEnterpriseAuthority(login: EnterpriseLogin, deviceId:
         }
         const target = url.pathname === '/resources/bundle' ? '/api/member/resources'
           : url.pathname === '/resources/heartbeat' ? '/api/member/devices/heartbeat'
-            : '/api/member/installations'
+            : url.pathname === '/resources/submissions' ? '/api/member/resources/submissions'
+              : '/api/member/installations'
         if (closing) { reject(401, 'Desktop is signing out'); return }
         const response = await login.request(target, req.method, body)
         if (closing) return

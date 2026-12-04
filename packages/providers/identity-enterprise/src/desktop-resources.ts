@@ -34,6 +34,49 @@ const KINDS = new Set(['SKILL', 'EXPERT', 'CONNECTOR']);
 const POLICIES = new Set(['REQUIRED', 'OPTIONAL', 'BLOCKED']);
 const SCOPES = new Set(['ORGANIZATION', 'DEPARTMENT', 'MEMBER']);
 
+const MANIFEST_LIMIT = 64 * 1024;
+const PAYLOAD_LIMIT = 512 * 1024;
+
+/** Validate a submission file and normalize manifest/payload to JSON strings. */
+export function parseSubmission(raw: string): Record<string, unknown> {
+  if (Buffer.byteLength(raw) > 640 * 1024) throw new Error('提交文件过大。');
+  let value: unknown;
+  try { value = JSON.parse(raw); } catch { throw new Error('提交文件不是合法 JSON。'); }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('提交文件必须是 JSON 对象。');
+  const input = value as Record<string, unknown>;
+  const text = (key: string, limit: number, required: boolean): string => {
+    const field = input[key];
+    if (field === undefined || field === null || field === '') {
+      if (required) throw new Error(`缺少字段：${key}`);
+      return '';
+    }
+    if (typeof field !== 'string') throw new Error(`字段 ${key} 必须是字符串`);
+    if (field.length > limit) throw new Error(`字段 ${key} 超过长度上限`);
+    return field;
+  };
+  const kind = text('kind', 16, true);
+  if (!KINDS.has(kind)) throw new Error('kind 必须是 SKILL、EXPERT 或 CONNECTOR');
+  const name = text('name', 128, true);
+  const version = text('version', 64, true);
+  if (!segment(version)) throw new Error('version 只能包含字母、数字、点、下划线或短横线');
+  const description = text('description', 512, false);
+  const changelog = text('changelog', 1024, false);
+  const jsonField = (key: string, limit: number): string => {
+    const field = input[key];
+    if (field === undefined || field === null) throw new Error(`缺少字段：${key}`);
+    const serialized = typeof field === 'string' ? field : JSON.stringify(field);
+    if (serialized.length > limit) throw new Error(`字段 ${key} 超过长度上限`);
+    try { JSON.parse(serialized); } catch { throw new Error(`字段 ${key} 不是合法 JSON`); }
+    return serialized;
+  };
+  return {
+    kind, name, version, description, changelog,
+    manifest: jsonField('manifest', MANIFEST_LIMIT),
+    payload: jsonField('payload', PAYLOAD_LIMIT),
+    expectedRevision: 0,
+  };
+}
+
 /**
  * Materializes the organization's assigned skills, experts and connectors into a
  * per-account managed directory and reports what actually landed.

@@ -25,6 +25,7 @@ function Account(_props: PropsRuntime<'settings.section'>) {
   const [syncError, setSyncError] = useState('');
   const [resources, setResources] = useState<ResourceStatus>();
   const [resourceError, setResourceError] = useState('');
+  const [submission, setSubmission] = useState<{ state: 'idle' | 'busy' | 'done'; message: string; error: string }>({ state: 'idle', message: '', error: '' });
   const [account, setAccount] = useState<AccountStatus>();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -82,6 +83,21 @@ function Account(_props: PropsRuntime<'settings.section'>) {
     } catch { setResourceError('资源同步未确认，请检查登录和网络后重试。'); }
     finally { setBusy(false); }
   };
+  const uploadSubmission = async (file: File) => {
+    setSubmission({ state: 'busy', message: '', error: '' });
+    try {
+      const text = await file.text();
+      const response = await fetch('/api/workdsh-enterprise-resources/submission', {
+        method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+        body: text, signal: AbortSignal.timeout(60000),
+      });
+      const value = await response.json().catch(() => ({})) as { id?: string; status?: string; error?: string };
+      if (!response.ok) throw new Error(value.error || '提交未确认。');
+      setSubmission({ state: 'done', message: `已提交「${file.name}」，当前状态 ${value.status === 'DRAFT' ? '草稿' : value.status || '草稿'}。请到企业控制台由管理员审核。`, error: '' });
+    } catch (error) {
+      setSubmission({ state: 'idle', message: '', error: error instanceof Error ? error.message : '提交失败。' });
+    }
+  };
   const syncAction = async (action: 'retry' | 'delete', sessionId?: string) => {
     setBusy(true); setSyncError('');
     try {
@@ -129,6 +145,29 @@ function Account(_props: PropsRuntime<'settings.section'>) {
       {resources && resources.assets.length === 0 && <p>当前没有分配给你的资源。</p>}
       {resources?.error && <p role="alert">{resources.error}</p>}
       {resourceError && <p role="alert">{resourceError}</p>}
+    </section>}
+    {desktop && account && <section aria-label="提交到企业市场" style={{ marginTop: 24 }}>
+      <h2 style={{ fontSize: 18 }}>提交到企业市场</h2>
+      <p style={{ lineHeight: 1.7, color: 'var(--dsw-alias-label-secondary)' }}>选择描述资产的 JSON 文件提交审核。提交后不会自动生效：管理员批准并分配后，才会出现在成员的企业资源里。同名同版本只能存在一份。</p>
+      <label style={{ ...button, display: 'inline-block' }}>
+        选择提交文件
+        <input type="file" accept="application/json,.json" style={{ display: 'none' }} disabled={submission.state === 'busy'}
+          onChange={event => { const file = event.target.files?.[0]; if (file) void uploadSubmission(file); event.target.value = ''; }} />
+      </label>
+      <details style={{ marginTop: 12, color: 'var(--dsw-alias-label-secondary)' }}>
+        <summary>查看提交文件格式</summary>
+        <pre style={{ overflowX: 'auto', fontSize: 12, padding: 12, borderRadius: 8, background: 'var(--dsw-alias-bg-layer-2)' }}>{`{
+  "kind": "SKILL | EXPERT | CONNECTOR",
+  "name": "团队周报模板",
+  "version": "1.0.0",
+  "description": "一句话说明",
+  "changelog": "本版改动",
+  "manifest": { "entry": "SKILL.md" },
+  "payload": { "files": { "SKILL.md": "# 内容" } }
+}`}</pre>
+      </details>
+      {submission.message && <p role="status">{submission.message}</p>}
+      {submission.error && <p role="alert">{submission.error}</p>}
     </section>}
     {desktop && account && <section aria-label="企业正文同步" style={{ marginTop: 24 }}>
       <h2 style={{ fontSize: 18 }}>企业正文同步</h2>
