@@ -118,7 +118,11 @@ export async function startEnterpriseAuthority(login: EnterpriseLogin, deviceId:
     const ingest = url.pathname === '/visible-sessions/ingest' && ['GET', 'POST', 'DELETE'].includes(req.method ?? '')
     const collaboration = !url.search && ((req.method === 'GET' && /^\/api\/collaboration\/(?:contract|colleagues|inbox|sent|notifications|(?:materials|handoffs)\/[\w-]{1,160}|handoffs\/[\w-]{1,160}\/messages)$/.test(url.pathname)) || (req.method === 'POST' && /^\/api\/collaboration\/(?:materials|handoffs|notifications\/[\w-]{1,160}\/read|handoffs\/[\w-]{1,160}\/(?:messages|complete))$/.test(url.pathname)));
     const extension = !url.search && ['GET', 'POST'].includes(req.method ?? '') && /^\/api\/extensions\/[a-z][a-z0-9-]{0,63}\/[a-z][a-z0-9-]{0,63}$/.test(url.pathname)
-    if (!auth && !ingest && !collaboration && !extension) { reject(404, 'Unknown Desktop operation'); return }
+    // Distribution reads and reports are member-authorized; the bridge never
+    // returns the member token, and every POST is bound to this Desktop device.
+    const resources = !url.search && ((req.method === 'GET' && url.pathname === '/resources/bundle') ||
+      (req.method === 'POST' && ['/resources/heartbeat', '/resources/installations'].includes(url.pathname)))
+    if (!auth && !ingest && !collaboration && !extension && !resources) { reject(404, 'Unknown Desktop operation'); return }
     let current: EnterpriseMember
     try { current = await login.verify() } catch {
       reject(401, 'Enterprise authorization unavailable')
@@ -144,6 +148,32 @@ export async function startEnterpriseAuthority(login: EnterpriseLogin, deviceId:
         res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(await response.json()));
       } catch {reject(502, extension ? 'Enterprise extension unavailable' : 'Enterprise collaboration unavailable')}
       return;
+    }
+    if (resources) {
+      try {
+        let body: string | undefined
+        if (req.method === 'POST') {
+          if (!req.headers['content-type']?.startsWith('application/json')) { reject(400, 'JSON required'); return }
+          const chunks: Buffer[] = []; let size = 0
+          for await (const part of req) {
+            const chunk = Buffer.from(part); size += chunk.length
+            if (size > 2 * 1024 * 1024) { reject(413, 'Body too large'); return }
+            chunks.push(chunk)
+          }
+          body = Buffer.concat(chunks).toString('utf8')
+          const data: unknown = JSON.parse(body)
+          if (!data || typeof data !== 'object' || (data as { deviceId?: unknown }).deviceId !== deviceId) { reject(403, 'Device mismatch'); return }
+        }
+        const target = url.pathname === '/resources/bundle' ? '/api/member/resources'
+          : url.pathname === '/resources/heartbeat' ? '/api/member/devices/heartbeat'
+            : '/api/member/installations'
+        if (closing) { reject(401, 'Desktop is signing out'); return }
+        const response = await login.request(target, req.method, body)
+        if (closing) return
+        if (!response.ok) { reject(response.status, 'Enterprise resources rejected'); return }
+        if (response.status === 204) { res.writeHead(204); res.end(); return }
+        res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(await response.json())); return
+      } catch { reject(502, 'Enterprise resources unavailable'); return }
     }
     try {
       let body: string | undefined

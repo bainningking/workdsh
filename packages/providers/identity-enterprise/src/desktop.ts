@@ -1,14 +1,17 @@
 import { Service, type Context } from '@deepseek-ai/cordis';
-import type { EnterpriseService, EnterpriseRequest, IdentityResolutionContext, IdentityService } from 'workdsh-contracts';
+import type { EnterpriseService, EnterpriseRequest, EnterpriseResourceStatus, IdentityResolutionContext, IdentityService } from 'workdsh-contracts';
 import type {} from '@deepseek-ai/dsh-client-connection';
 import type {} from '@deepseek-ai/dsh-api-session-controller';
+import type { SessionId } from '@deepseek-ai/dsh-session';
+import type { SessionInspection } from '@deepseek-ai/dsh-session-persistence';
 import { EnterpriseMemberIdentity } from './member-identity.js';
 import { DesktopAuthority, type EnterpriseDesktopConfig } from './desktop-authority.js';
 import { DesktopBodySync, observeDesktopSessions } from './desktop-body-sync.js';
+import { DesktopResourceSync } from './desktop-resources.js';
 export type { EnterpriseDesktopConfig } from './desktop-authority.js';
 
 declare module '@deepseek-ai/cordis' { interface Context { workdshIdentity: IdentityService; workdshEnterprise: EnterpriseService } }
-type SessionAccess = { inspect: Context['sessionController']['inspect'] };
+type SessionAccess = { inspect(id: SessionId, signal?: AbortSignal): Promise<SessionInspection> };
 
 /** Explicit enterprise Desktop composition. It cannot authenticate as a personal identity. */
 export default class EnterpriseDesktopIdentity extends Service implements IdentityService {
@@ -18,13 +21,15 @@ export default class EnterpriseDesktopIdentity extends Service implements Identi
   private readonly authority: DesktopAuthority;
   private sync?: DesktopBodySync;
   private syncError = '正文同步组件尚未就绪。';
+  private resources?: DesktopResourceSync;
+  private resourceError = '资源分发组件尚未就绪。';
 
   constructor(ctx: Context, config: EnterpriseDesktopConfig) {
     super(ctx, 'workdshIdentity');
     this.authority = new DesktopAuthority(Object.freeze({ ...config }));
     ctx.plugin(EnterpriseTransport, this);
 
-    ctx.effect(() => () => { this.identity?.revoke(); this.authority.close(); this.sync?.close(); }, 'workdsh.enterprise-desktop.authority');
+    ctx.effect(() => () => { this.identity?.revoke(); this.authority.close(); this.sync?.close(); this.resources?.close(); }, 'workdsh.enterprise-desktop.authority');
     const register = (path: string, methods: Array<'GET' | 'POST'>, fetch: (request: Request) => Promise<Response>) => {
       ctx.effect(() => ctx.connection.fetch.register({ path, methods, requestBody: 'buffered', fetch }), `workdsh.enterprise-desktop.${path}`);
     };
@@ -41,6 +46,15 @@ export default class EnterpriseDesktopIdentity extends Service implements Identi
         const value = await this.authority.logout(request.signal); this.identity?.revoke(); this.sync?.close();
         return Response.json(value, { headers: { 'cache-control': 'no-store' } });
       } catch { this.identity?.revoke(); this.authority.close(); this.sync?.close(); return denied(); }
+    });
+    register('/api/workdsh-enterprise-resources', ['GET', 'POST'], async request => {
+      const unavailable = () => Response.json({ error: this.resourceError }, { status: 503, headers: { 'cache-control': 'no-store' } });
+      try {
+        await this.resolve(undefined, request.signal);
+        if (!this.resources) return unavailable();
+        if (request.method === 'POST') await this.resources.sync();
+        return Response.json(await this.resources.status(request.signal), { headers: { 'cache-control': 'no-store' } });
+      } catch { return Response.json({ error: '资源同步未确认，请检查企业登录和网络。' }, { status: 502, headers: { 'cache-control': 'no-store' } }); }
     });
     register('/api/workdsh-enterprise-sync', ['GET', 'POST'], async request => {
       try {
@@ -59,6 +73,15 @@ export default class EnterpriseDesktopIdentity extends Service implements Identi
   }
   async [Service.init](): Promise<void> {
     this.identity = await EnterpriseMemberIdentity.admit(signal => this.authority.verify(signal));
+    try {
+      const resources = await DesktopResourceSync.create(this.authority);
+      this.resources = resources;
+      const run = (): void => { void resources.sync().catch(() => {}); };
+      run();
+      const timer = setInterval(run, 10 * 60_000);
+      timer.unref();
+      this.ctx.effect(() => () => { clearInterval(timer); resources.close(); if (this.resources === resources) this.resources = undefined; }, 'workdsh.enterprise-desktop.resources-owner');
+    } catch { this.resourceError = '资源分发初始化失败；请检查企业认证及受保护的本机状态文件。'; }
     this.ctx.inject(['sessionController', 'workdshSessionAccess'], async ready => {
       try {
         const access = (ready as Context & { workdshSessionAccess: SessionAccess }).workdshSessionAccess;
@@ -77,6 +100,11 @@ export default class EnterpriseDesktopIdentity extends Service implements Identi
     return this.authority.extension<T>(input);
   }
   collaborationBinding(signal?: AbortSignal) { return this.authority.collaborationBinding(signal); }
+  async enterpriseResources(signal?: AbortSignal): Promise<EnterpriseResourceStatus> {
+    await this.resolve(undefined, signal);
+    if (!this.resources) throw new Error(this.resourceError);
+    return this.resources.status(signal);
+  }
   profile() { if (!this.identity) throw new Error('Enterprise Desktop authentication required'); return this.identity.profile(); }
   membership(organizationId: string, principalId: string) { return this.identity?.membership(organizationId, principalId); }
   async resolve(evidence?: IdentityResolutionContext, signal?: AbortSignal) {
@@ -90,4 +118,5 @@ class EnterpriseTransport extends Service implements EnterpriseService {
   constructor(ctx: Context, private readonly owner: EnterpriseDesktopIdentity) { super(ctx, 'workdshEnterprise'); }
   identity(signal?: AbortSignal) { return this.owner.enterpriseIdentity(signal); }
   request<T = unknown>(input: EnterpriseRequest): Promise<T> { return this.owner.enterpriseRequest<T>(input); }
+  resources(signal?: AbortSignal): Promise<EnterpriseResourceStatus> { return this.owner.enterpriseResources(signal); }
 }

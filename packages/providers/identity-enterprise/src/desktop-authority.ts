@@ -113,6 +113,21 @@ export class DesktopAuthority {
     await this.account(input.signal);
     return value as T;
   }
+  /** Effective organization bundle; never returns tokens or other organization data. */
+  async resourceBundle(signal?: AbortSignal): Promise<unknown> {
+    await this.account(signal);
+    const value = await this.request('/resources/bundle', 'GET', undefined, signal);
+    await this.account(signal);
+    return value;
+  }
+  async resourceHeartbeat(platform: string, clientVersion: string, signal?: AbortSignal): Promise<void> {
+    await this.request('/resources/heartbeat', 'POST',
+      { deviceId: this.config.deviceId, platform, clientVersion }, signal);
+  }
+  async reportInstallations(installations: ReadonlyArray<{ assetId: string; version: string; state: 'INSTALLED' | 'REMOVED' }>, signal?: AbortSignal): Promise<void> {
+    await this.request('/resources/installations', 'POST',
+      { deviceId: this.config.deviceId, installations }, signal);
+  }
   async collaborationBinding(signal?: AbortSignal): Promise<{url:string;authorization:string}> {
     await this.account(signal);
     const binding = await this.credentials();

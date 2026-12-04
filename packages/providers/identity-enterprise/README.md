@@ -35,6 +35,19 @@
 
 客户端过滤已知 private key、API token、JWT、Bearer 等形状及实际桥能力，后台也拒绝明显凭据形状；这不能语义保证任意正文不含秘密。后台接收的是客户端提交的可见日志，不是不可绕过的终端完整审计。管理员读取须由后台组织范围授权且留访问审计，不能获得成员凭据或 Host 管理权限。
 
+## 组织资源分发（技能 / 专家 / 连接器）
+
+登录后，Desktop 每 10 分钟以及启动时从后台拉取该成员的生效资源清单，并在本机落地：
+
+- 目录：`<企业账号目录>/enterprise-resources/<kind>/<assetId>/<version>/`，内含 `manifest.json`、`payload.json` 和 payload 声明的文件。
+- 状态：`<企业账号目录>/enterprise-resources.json`（0600，含 revision 与每个资产的状态/校验和）。
+- `policy=BLOCKED` 会删除本地副本并上报 `REMOVED`；清单中移除的分配同样上报 `REMOVED`。
+- 每次变化通过 Main 桥上报安装状态，并发送设备心跳；令牌始终只在 Main 内存。
+- 不安全的 payload 路径整体拒绝，保留上一份可用副本并标记 `FAILED`。
+- 分发只负责“落地与核对”，**不**并入个人的技能/专家/连接器管理器：本地资源与管理员分配的资源必须可区分。
+
+Host 侧接口：`ctx.workdshEnterprise.resources()` 返回 `EnterpriseResourceStatus`；Client 可读取 `/api/workdsh-enterprise-resources`（POST 触发一次同步）。
+
 ## 验收要求
 
 构建和类型检查必须覆盖本包以及共同 access；身份测试覆盖后台认证、固定成员、同步重试和删除、过期和撤权拒绝、认证文件保护以及 process 生命周期。通过源码和 headless 检查后，仍需分别验收企业服务器部署与 Desktop 安装、登录、退出、重启、升级及 Windows/macOS 图形行为。模型和工具任务须通过实际授权的完整官方客户端验收；文件目录或 Profile 名称不能替代身份与资源授权。
