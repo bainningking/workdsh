@@ -1,9 +1,9 @@
 {
   "package": "@deepseek-ai/dsh-client-ui-conversation",
-  "version": "0.2.1-rc.5",
+  "version": "0.2.2-rc.1",
   "file": "lib/client.js",
-  "originalSha256": "cfbd9fd95b0509f7c93a22a62a67ebc10481c8eda611704ea50c2e195b9a5a69",
-  "patchedSha256": "f7c22cfd56b2fffb29ff9bc1b2d20b1b798fdf9d1c58fc39b3316bb01808dfc5",
+  "originalSha256": "9a37949cc76603ea3a965ce4d0d6ca65885de4a9808345c38748e595ac396378",
+  "patchedSha256": "50a7d7eb85491419f85cfe8910aa52cf704278ddfe8527ab72cb7ba28eb9c7c7",
   "replacements": [
     [
       "return renderSlot(\"main.conversation\", {});",
