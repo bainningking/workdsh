@@ -135,6 +135,11 @@ if (!dryRun && existsSync(workspaceFile)) {
     'node-pty': true,
     protobufjs: false,
   };
+  // A hoisted layout is required for the Desktop bundle: packaging copies the
+  // profile into an installer, which cannot preserve pnpm's isolated symlinks.
+  // Without it, transitive dependencies such as @deepseek-ai/cosmokit are
+  // unreachable after installation and the official runtime refuses to start.
+  if (!/^nodeLinker:/m.test(current)) current = `${current.trimEnd()}\n\nnodeLinker: hoisted\n`;
   if (!/^allowBuilds:/m.test(current)) current = `${current.trimEnd()}\n\nallowBuilds:\n`;
   for (const [name, allowed] of Object.entries(defaults)) {
     const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
