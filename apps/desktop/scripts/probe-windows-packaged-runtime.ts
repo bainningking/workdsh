@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  smokeBundledWorkdshProfile,
+  smokeBundledSfworkProfile,
   type PackagedElectronSmoke,
 } from './verify-electron-fuses.ts'
 
@@ -24,11 +24,11 @@ function message(cause: unknown): string {
  */
 export function probeInstalledWindowsRuntime(
   installRoot: string,
-  smoke: PackagedElectronSmoke = smokeBundledWorkdshProfile,
+  smoke: PackagedElectronSmoke = smokeBundledSfworkProfile,
   platform: NodeJS.Platform = process.platform,
 ): InstalledWindowsRuntimeProbe {
   const root = resolve(installRoot)
-  const executable = join(root, 'WorkDSH.exe')
+  const executable = join(root, 'SFWork.exe')
   try {
     if (platform !== 'win32') {
       throw new Error('installed Windows runtime probe requires a native Windows host')
@@ -39,8 +39,8 @@ export function probeInstalledWindowsRuntime(
       electronPlatformName: 'win32',
       arch: 1,
       packager: {
-        executableName: 'WorkDSH',
-        appInfo: { productFilename: 'WorkDSH' },
+        executableName: 'SFWork',
+        appInfo: { productFilename: 'SFWork' },
       },
     })
     return { installRoot: root, executable, success: true, error: null }

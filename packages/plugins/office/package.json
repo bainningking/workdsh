@@ -1,5 +1,5 @@
 {
-  "name": "workdsh-plugin-office",
+  "name": "sfwork-plugin-office",
   "version": "0.1.0-alpha.10",
   "private": true,
   "type": "module",
@@ -99,9 +99,9 @@
     "@univerjs/preset-docs-core": "0.25.1",
     "@univerjs/slides": "0.25.1",
     "@univerjs/slides-ui": "0.25.1",
-    "workdsh-contracts": "workspace:*",
+    "sfwork-contracts": "workspace:*",
     "@deepseek-ai/dsh-fs": "0.2.2-rc.1",
-    "workdsh-tabular": "workspace:*"
+    "sfwork-tabular": "workspace:*"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "4.1.0",
@@ -117,5 +117,5 @@
       "optional": true
     }
   },
-  "description": "Creates and edits document working copies in WorkDSH."
+  "description": "Creates and edits document working copies in SFWork."
 }

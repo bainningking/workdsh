@@ -1,16 +1,16 @@
 import type { Context } from '@deepseek-ai/cordis';
 import { inspectSession } from './session-inspect.js';
 import type {} from '@deepseek-ai/dsh-api-session-controller';
-import type { ActorContext, IdentityService, RuntimeBindingService } from 'workdsh-contracts';
+import type { ActorContext, IdentityService, RuntimeBindingService } from 'sfwork-contracts';
 import { createWorkbenchDevelopmentSessionVerifier } from './development-session.js';
 
 /** Native Host adaptation. Session creation/access binding is owned by the
  * existing platform; this adapter cannot adopt someone else's or unowned Session. */
 export function createNativeWorkbenchDevelopmentSessionVerifier(ctx: Context, sessionId: string) {
-  const identity = ctx.get('workdshIdentity') as IdentityService | undefined;
-  const access = ctx.get('workdshAccess') as RuntimeBindingService | undefined;
+  const identity = ctx.get('sfworkIdentity') as IdentityService | undefined;
+  const access = ctx.get('sfworkAccess') as RuntimeBindingService | undefined;
   const native = ctx.get('sessionController') as Context['sessionController'] | undefined;
-  const protectedSessions = ctx.get('workdshSessionAccess') as { inspect(id: string, signal?: AbortSignal): Promise<unknown> } | undefined;
+  const protectedSessions = ctx.get('sfworkSessionAccess') as { inspect(id: string, signal?: AbortSignal): Promise<unknown> } | undefined;
   if (!identity || !access || !native) throw new Error('workbench/session-authority-unavailable');
   const authorize = async (actor: ActorContext, id: string, signal?: AbortSignal) => {
     signal?.throwIfAborted();

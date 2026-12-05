@@ -3,7 +3,7 @@ import { inspectWorkbenchPackageArtifact } from './package-artifact.js';
 import { validateWorkbenchPackageLayout } from './package-layout.js';
 import { InstalledWorkbenchManifestReader } from './installed-manifest-reader.js';
 import { verifyInstalledWorkbenchArtifact } from './installed-artifact.js';
-import type { WorkbenchDescriptor } from 'workdsh-contracts';
+import type { WorkbenchDescriptor } from 'sfwork-contracts';
 import type { WorkbenchInstallationArchives } from './installation-archives.js';
 /** Read-only Host preparation. It derives update baseline from actual installed
  * files; confirmation still rechecks it before any package mutation. */
@@ -19,7 +19,7 @@ export async function prepareWorkbenchImport(input: {
   const check = () => { signal?.throwIfAborted(); input.authorize(); };
   check();
   if (!/^[a-f0-9]{64}$/.test(expected.sha256)) throw new Error('workbench/package-hash-mismatch');
-  const artifact = await inspectWorkbenchPackageArtifact(join(input.installationRoot, '.workdsh-workbench-archives', `${expected.sha256}.tgz`), expected, signal);
+  const artifact = await inspectWorkbenchPackageArtifact(join(input.installationRoot, '.sfwork-workbench-archives', `${expected.sha256}.tgz`), expected, signal);
   validateWorkbenchPackageLayout(artifact, input.host);
   if (!input.isCompatible(artifact.manifest.descriptor)) throw new Error('workbench/incompatible-package');
   check();

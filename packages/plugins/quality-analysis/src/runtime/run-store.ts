@@ -3,7 +3,7 @@ import {qualityCleaningRequestSchema,type QualityCleaningRequest} from './config
 import { createHash } from 'node:crypto';
 import { defineDomain, type Domain, type DomainFacility } from '@deepseek-ai/dsh-storage-domain';
 import { z } from 'zod';
-import { assertActorContext, type ActorContext } from 'workdsh-contracts';
+import { assertActorContext, type ActorContext } from 'sfwork-contracts';
 import {defineQualityAnalysisConfiguration,type QualityAnalysisConfiguration} from '../domain/configuration.js';
 import {qualitySourceSnapshotSchema,type QualitySourceSnapshot} from './source-snapshot.js';
 import { verifyQualityAnalysisRunHash, type CompleteQualityAnalysisRun } from './analysis-run';
@@ -40,7 +40,7 @@ const stateSchema=z.object({organizationId:z.string(),principalId:z.string(),rec
   runs:z.array(z.object({id:z.string(),json:z.string(),summary:runSummarySchema.optional()}))});
 function spec(actor:ActorContext,recordId:string) {
   const key=createHash('sha256').update(JSON.stringify([actor.organizationId,actor.principalId,recordId])).digest('hex').slice(0,40);
-  return defineDomain({name:`workdsh_quality_${key}`,version:1,global:{schema:stateSchema,initial:{organizationId:actor.organizationId,principalId:actor.principalId,recordId,revision:0,cleaningDraft:undefined as QualityCleaningRequest|undefined,cleaningDraftRevision:0,generation:0,configuration:undefined as QualityRecordConfiguration | undefined,analysisConfigurations:[] as {id:string;sourceSnapshotId:string;json:string}[],sourceSnapshots:[] as {id:string;json:string}[],expertPlans:[] as QualityExpertPlan[],expertAssociations:[] as QualityExpertAssociation[],interpretations:[] as QualityInterpretationReceipt[],projectLinks:[] as QualityReportProjectLink[],reports:[] as QualityReportReceipt[],reportDocuments:[] as QualityStoredReportDocument[],reportDocumentOperations:[] as QualityReportDocumentOperation[],reportDrafts:[] as QualityStoredReportDraft[],reportDraftOperations:[] as QualityReportDraftOperation[],runs:[]}},tables:{}});
+  return defineDomain({name:`sfwork_quality_${key}`,version:1,global:{schema:stateSchema,initial:{organizationId:actor.organizationId,principalId:actor.principalId,recordId,revision:0,cleaningDraft:undefined as QualityCleaningRequest|undefined,cleaningDraftRevision:0,generation:0,configuration:undefined as QualityRecordConfiguration | undefined,analysisConfigurations:[] as {id:string;sourceSnapshotId:string;json:string}[],sourceSnapshots:[] as {id:string;json:string}[],expertPlans:[] as QualityExpertPlan[],expertAssociations:[] as QualityExpertAssociation[],interpretations:[] as QualityInterpretationReceipt[],projectLinks:[] as QualityReportProjectLink[],reports:[] as QualityReportReceipt[],reportDocuments:[] as QualityStoredReportDocument[],reportDocumentOperations:[] as QualityReportDocumentOperation[],reportDrafts:[] as QualityStoredReportDraft[],reportDraftOperations:[] as QualityReportDraftOperation[],runs:[]}},tables:{}});
 }
 type RunDomain=Domain<ReturnType<typeof spec>>;
 /** One Host-owned instance per actor/record. Not a cross-process transaction lock.

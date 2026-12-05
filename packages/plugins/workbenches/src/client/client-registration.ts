@@ -1,4 +1,4 @@
-import { parseWorkbenchDescriptor, workbenchActivationState, type WorkbenchDescriptor } from 'workdsh-contracts';
+import { parseWorkbenchDescriptor, workbenchActivationState, type WorkbenchDescriptor } from 'sfwork-contracts';
 import { WorkbenchRegistry, type WorkbenchRegistrationAuthority } from '../runtime/registry.js';
 import { resolveWorkbenchLoaderSource, type WorkbenchCallerContext, type WorkbenchLoader, type WorkbenchLoaderSource } from '../runtime/loader-source.js';
 import { WorkbenchPageLifecycle, type WorkbenchPagePorts } from './page-lifecycle.js';
@@ -69,7 +69,7 @@ export class ClientWorkbenchRegistration<Page> {
       release = () => { this.releases.delete(release); };
       this.releases.add(release);
     }
-    try { return caller.effect(() => release, 'workdsh.workbench.client-registration'); }
+    try { return caller.effect(() => release, 'sfwork.workbench.client-registration'); }
     catch (cause) { release(); throw cause; }
   }
   close() {

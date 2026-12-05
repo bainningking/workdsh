@@ -4,13 +4,13 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {readFile} from 'node:fs/promises';
 const require=createRequire(new URL('../../../../apps/web/package.json',import.meta.url));
-const declaredDescriptor=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).workdsh.workbench;
+const declaredDescriptor=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).sfwork.workbench;
 // Execute the registered QualityPage itself. Only SDK boundary owners and child
 // surfaces are replaced; the real native draft preflight stays in this bundle.
 const built=await require('esbuild').build({entryPoints:[fileURLToPath(new URL('../src/client.tsx',import.meta.url))],bundle:true,platform:'node',format:'esm',write:false,jsx:'transform',tsconfigRaw:{compilerOptions:{jsx:'react',jsxFactory:'React.createElement',jsxFragmentFactory:'React.Fragment'}},plugins:[{name:'native-quality-page-fixture',setup(b){
  b.onResolve({filter:/^react$/},()=>({path:'react',namespace:'fixture'}));
- b.onResolve({filter:/^workdsh-plugin-workbenches\/client$/},()=>({path:'workbenches',namespace:'fixture'}));
- b.onResolve({filter:/^workdsh-plugin-library\/client$/},()=>({path:'library',namespace:'fixture'}));
+ b.onResolve({filter:/^sfwork-plugin-workbenches\/client$/},()=>({path:'workbenches',namespace:'fixture'}));
+ b.onResolve({filter:/^sfwork-plugin-library\/client$/},()=>({path:'library',namespace:'fixture'}));
  b.onResolve({filter:/\/QualityAnalysisBrowser\.js$/},()=>({path:'browser',namespace:'fixture'}));
  b.onResolve({filter:/\/record-client\.js$/},()=>({path:'client',namespace:'fixture'}));
  b.onResolve({filter:/\/identity-scope\.js$/},()=>({path:'identity',namespace:'fixture'}));
@@ -35,7 +35,7 @@ async function fixture({draft='',phase='plain',running=false,readyHook,initialCo
  const native={get:()=>({canOpen:()=>true}),layout:{selectPanel(){}},sessions:{retain(id){calls.push(['retain',id]);return{ready:Promise.resolve().then(async()=>{calls.push(['nativeReady',id]);await readyHook?.();return{sessionId:id,ctx:{},session:{getSnapshot:()=>({running}),subscribe:()=>()=>{}}};}),release(){releases++;}};}},conversation:{blocks:{storeFor:()=>({getSnapshot:()=>composerBlock,subscribe:subscribe(blockListeners)}),set(id,value){calls.push(['nativeBlock',id,value]);composerBlock=value;for(const listener of blockListeners)listener();}},input:{for(){return{state:{getSnapshot:()=>input,subscribe:subscribe(inputListeners)}};}}}};
  const globals={window:globalThis.window,document:globalThis.document};globalThis.window={addEventListener(){},removeEventListener(){}};globalThis.document={visibilityState:'visible',addEventListener(){},removeEventListener(){}};
  globalThis.__nativePageClient=client;globalThis.__nativePageHooks=hooks;
- await apply({...native,get:key=>key==='workdshWorkbenchClientRegistration'?{registerManaged(_ctx,descriptor,create){assert.deepEqual(descriptor,declaredDescriptor,'the real Client declaration must match its installation manifest');renderFactory=create;}}:key==='sessions'?native.sessions:key==='conversation'?native.conversation:native.get(key)});
+ await apply({...native,get:key=>key==='sfworkWorkbenchClientRegistration'?{registerManaged(_ctx,descriptor,create){assert.deepEqual(descriptor,declaredDescriptor,'the real Client declaration must match its installation manifest');renderFactory=create;}}:key==='sessions'?native.sessions:key==='conversation'?native.conversation:native.get(key)});
  async function settle(){for(let n=0;n<30;n++){if(dirty){dirty=false;cursor=0;const element=renderFactory();tree=element.type(element.props);while(effects.length)effects.shift()();}await new Promise(r=>setImmediate(r));if(!dirty&&!effects.length)return;}throw Error('page-did-not-settle');}
  const node=type=>flatten(tree).find(n=>n.type===type);
  await settle();node('quality:browser').props.onNavigation({recordId:'record',tab:'overview'});await settle();
@@ -58,7 +58,7 @@ test('an empty native input selects the intended report before requesting a star
 });
 async function openOriginal(f){await f.node('quality:browser').props.library.openOriginal({assetId:'asset',revisionId:'revision',title:'inspection.csv',format:'csv'});await f.settle();}
 test('opening a source delegates to the native file client and retains the analytical conversation',async()=>{
- const f=await fixture({draft:'未发送用户草稿'});try{await f.draft();await f.settle();await openOriginal(f);const opened=f.calls.find(c=>c[0]==='openOriginal')[1];assert.deepEqual(opened,{assetId:'asset',revisionId:'revision',sessionId:'ordinary',returnPanel:{id:'workdsh-workbench:workdsh.quality-analysis',label:'返回质量分析'}});assert.equal(f.node('native:conversation').props.sessionId,'ordinary');assert.equal(f.input.draft,'未发送用户草稿');assert.equal(f.node('native:original'),undefined);}finally{f.cleanup();}
+ const f=await fixture({draft:'未发送用户草稿'});try{await f.draft();await f.settle();await openOriginal(f);const opened=f.calls.find(c=>c[0]==='openOriginal')[1];assert.deepEqual(opened,{assetId:'asset',revisionId:'revision',sessionId:'ordinary',returnPanel:{id:'sfwork-workbench:sfwork.quality-analysis',label:'返回质量分析'}});assert.equal(f.node('native:conversation').props.sessionId,'ordinary');assert.equal(f.input.draft,'未发送用户草稿');assert.equal(f.node('native:original'),undefined);}finally{f.cleanup();}
 });
 test('pre-aborted or preflight-aborted handoff never writes another native draft or report target',async()=>{
  const first=await fixture();try{await assert.rejects(first.draft('report',AbortSignal.abort()),{name:'AbortError'});assert.equal(first.calls.length,0);}finally{first.cleanup();}

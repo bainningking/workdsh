@@ -7,12 +7,12 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { materializeRuntimeProfile, officialHostLauncher } from '../src/local-runtime.ts'
 import { DSH_VERSION } from './runtime-version.mjs'
-import { PRODUCT_PACKAGES } from './workdsh-package-boundary.mjs'
+import { PRODUCT_PACKAGES } from './sfwork-package-boundary.mjs'
 import { verifyOfficialWebPackages } from './verify-profile-release.mjs'
 import { prepareHostSmokeProbe, hostSmokeEnvironment, waitForPackagedHostReady, scrubHostDiagnostics as scrub } from './packaged-host-smoke.mjs'
 
-const runtime = resolve(process.argv[2] ?? fileURLToPath(new URL('../build/workdsh-runtime', import.meta.url)))
-const source = join(runtime, 'profiles/workdsh')
+const runtime = resolve(process.argv[2] ?? fileURLToPath(new URL('../build/sfwork-runtime', import.meta.url)))
+const source = join(runtime, 'profiles/sfwork')
 const primary = join(runtime, 'primary-runtime')
 const executable = join(primary, 'dependencies/node/bin', process.platform === 'win32' ? 'node.exe' : 'node')
 const pnpm = join(primary, 'dependencies/pnpm/bin/pnpm.cjs')
@@ -20,7 +20,7 @@ const release = JSON.parse(readFileSync(join(runtime, 'package-cache/release-man
 const actual = JSON.parse(readFileSync(join(source, 'node_modules/@deepseek-ai/dsh/package.json'), 'utf8')).version
 if (actual !== DSH_VERSION) throw new Error('Installation anchor uses another official DSH version')
 verifyOfficialWebPackages(release, source)
-const home = mkdtempSync(join(tmpdir(), 'workdsh-anchor-check-'))
+const home = mkdtempSync(join(tmpdir(), 'sfwork-anchor-check-'))
 let child
 let finished
 let diagnostics = () => ''
@@ -54,9 +54,9 @@ try {
   for (const client of release.officialWeb.clients.filter(row => !row.conditional)) {
     if (!ids.has(client.package)) throw new Error('Unconditional official Web client missing at runtime: ' + client.package)
   }
-  for (const name of [...PRODUCT_PACKAGES, 'workdsh-bundle']) if (!ids.has(name)) throw new Error('Owned client missing at runtime: ' + name + '; owned graph=' + [...ids].filter(row => row.startsWith('workdsh-')).join(',') + '; ' + diagnostics())
-  const owned = [...ids].filter(name => name.startsWith('workdsh-')).sort()
-  if (JSON.stringify(owned) !== JSON.stringify([...PRODUCT_PACKAGES, 'workdsh-bundle'].sort())) throw new Error('Unexpected default owned client inventory')
+  for (const name of [...PRODUCT_PACKAGES, 'sfwork-bundle']) if (!ids.has(name)) throw new Error('Owned client missing at runtime: ' + name + '; owned graph=' + [...ids].filter(row => row.startsWith('sfwork-')).join(',') + '; ' + diagnostics())
+  const owned = [...ids].filter(name => name.startsWith('sfwork-')).sort()
+  if (JSON.stringify(owned) !== JSON.stringify([...PRODUCT_PACKAGES, 'sfwork-bundle'].sort())) throw new Error('Unexpected default owned client inventory')
   for (const batch of graph.batches) {
     const address = new URL(batch.url, url)
     if (address.origin !== new URL(url).origin) throw new Error('Client batch escaped the loopback runtime origin')

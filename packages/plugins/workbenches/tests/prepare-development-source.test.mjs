@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const { build } = createRequire(new URL('../../../../apps/web/package.json', import.meta.url))('esbuild');
-const built = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/prepare-development-source.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'workdsh-contracts': fileURLToPath(new URL('../../../contracts/src/index.ts', import.meta.url)) } });
+const built = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/prepare-development-source.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'sfwork-contracts': fileURLToPath(new URL('../../../contracts/src/index.ts', import.meta.url)) } });
 const { prepareWorkbenchDevelopmentSource: prepare } = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString('base64')}`);
 const development = { id: 'dev-1', packageName: 'quality-workbench', workbenchId: 'techflag.quality-analysis', owner: { organizationId: 'personal', ownerPrincipalId: 'user-1' }, target: { hostId: 'host-1' } };
 const descriptor = { id: development.workbenchId, title: '质量分析', description: '', protocolVersion: '1.0', layout: 'full-page', hostCompatibility: { sdk: '^1.0.0', harness: '0.2.1-rc.1' }, capabilities: [] };
@@ -62,7 +62,7 @@ test('concurrent initial preparation publishes complete files without temporary 
  try{
   const [first,second]=await Promise.all([prepare(root,development,descriptor,()=>{}),prepare(root,development,descriptor,()=>{})]);
   assert.equal(first.directory,second.directory);assert.equal(first.metadataSha256,second.metadataSha256);
-  const files=await readdir(first.directory);assert.equal(files.some(name=>name.startsWith('.workdsh-new-')),false);
+  const files=await readdir(first.directory);assert.equal(files.some(name=>name.startsWith('.sfwork-new-')),false);
   const manifest=JSON.parse(await readFile(join(first.directory,'package.json'),'utf8'));
   assert.equal(manifest.name,development.packageName);assert.ok((await readFile(join(first.directory,'client.jsx'),'utf8')).includes('registerManaged'));
  }finally{await rm(root,{recursive:true,force:true});}

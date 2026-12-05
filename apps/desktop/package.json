@@ -1,25 +1,25 @@
 {
   "name": "dsh-plugin-desktop",
   "version": "3.0.0-alpha.4",
-  "description": "WorkDSH Electron carrier for a pinned DeepSeek Harness runtime Profile",
+  "description": "SFWork Electron carrier for a pinned DeepSeek Harness runtime Profile",
   "license": "MIT",
   "publishConfig": {
     "registry": "https://registry.npmjs.org"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/techflag/workdsh.git",
+    "url": "git+https://github.com/techflag/sfwork.git",
     "directory": "apps/desktop"
   },
   "type": "module",
-  "main": "lib/workdsh-main.js",
+  "main": "lib/sfwork-main.js",
   "files": [
     "build/app-icon.ico",
     "build/app-icon.png",
     "build/app-icon-mac.png",
     "build/tray-icon.svg",
     "build/tray-icon*.png",
-    "lib/workdsh-main.js",
+    "lib/sfwork-main.js",
     "lib/connection-preload.cjs",
     "README.md",
     "README.zh.md",
@@ -35,16 +35,16 @@
     "check": "yarn run build && yarn run typecheck && yarn run test",
     "check:win-package": "yarn run check",
     "check:mac-package": "yarn run check",
-    "start": "node scripts/start-workdsh.mjs",
-    "dev": "yarn run build && yarn run prepare:workdsh-runtime && yarn run prepare:workdsh-primary-runtime && yarn run prepare:workdsh-command && yarn run start",
-    "package:dir": "yarn run build && yarn run prepare:workdsh-runtime && yarn run prepare:workdsh-primary-runtime && yarn run prepare:workdsh-command && node scripts/package-dir.mjs",
-    "dist:mac": "yarn run prepare:workdsh-runtime && yarn run prepare:workdsh-primary-runtime && yarn run prepare:workdsh-command && node scripts/release-mac.ts",
-    "dist:mac-smoke": "yarn run prepare:workdsh-runtime && yarn run prepare:workdsh-primary-runtime && yarn run prepare:workdsh-command && node scripts/package-mac.ts",
-    "dist:win": "yarn run prepare:workdsh-runtime && yarn run prepare:workdsh-primary-runtime && yarn run prepare:workdsh-command && node scripts/package-win.ts",
-    "dist:win-portable": "yarn run prepare:workdsh-runtime && yarn run prepare:workdsh-primary-runtime && yarn run prepare:workdsh-command && node scripts/package-win-portable.ts",
-    "prepare:workdsh-runtime": "node scripts/prepare-workdsh-runtime.mjs",
-    "prepare:workdsh-primary-runtime": "node scripts/prepare-workdsh-primary-runtime.mjs",
-    "prepare:workdsh-command": "node scripts/prepare-workdsh-command.mjs"
+    "start": "node scripts/start-sfwork.mjs",
+    "dev": "yarn run build && yarn run prepare:sfwork-runtime && yarn run prepare:sfwork-primary-runtime && yarn run prepare:sfwork-command && yarn run start",
+    "package:dir": "yarn run build && yarn run prepare:sfwork-runtime && yarn run prepare:sfwork-primary-runtime && yarn run prepare:sfwork-command && node scripts/package-dir.mjs",
+    "dist:mac": "yarn run prepare:sfwork-runtime && yarn run prepare:sfwork-primary-runtime && yarn run prepare:sfwork-command && node scripts/release-mac.ts",
+    "dist:mac-smoke": "yarn run prepare:sfwork-runtime && yarn run prepare:sfwork-primary-runtime && yarn run prepare:sfwork-command && node scripts/package-mac.ts",
+    "dist:win": "yarn run prepare:sfwork-runtime && yarn run prepare:sfwork-primary-runtime && yarn run prepare:sfwork-command && node scripts/package-win.ts",
+    "dist:win-portable": "yarn run prepare:sfwork-runtime && yarn run prepare:sfwork-primary-runtime && yarn run prepare:sfwork-command && node scripts/package-win-portable.ts",
+    "prepare:sfwork-runtime": "node scripts/prepare-sfwork-runtime.mjs",
+    "prepare:sfwork-primary-runtime": "node scripts/prepare-sfwork-primary-runtime.mjs",
+    "prepare:sfwork-command": "node scripts/prepare-sfwork-command.mjs"
   },
   "peerDependencies": {
     "electron": "43.3.0"
@@ -65,12 +65,12 @@
   },
   "build": {
     "appId": "io.techflag.dsh.ssh",
-    "productName": "WorkDSH",
+    "productName": "SFWork",
     "asar": {
       "smartUnpack": true
     },
     "npmRebuild": false,
-    "afterPack": "./scripts/verify-workdsh-carrier.ts",
+    "afterPack": "./scripts/verify-sfwork-carrier.ts",
     "extraMetadata": {
       "dependencies": null
     },
@@ -94,13 +94,13 @@
       "build/app-icon-mac.png",
       "build/tray-icon.svg",
       "build/tray-icon*.png",
-      "lib/workdsh-main.js",
+      "lib/sfwork-main.js",
       "lib/connection-preload.cjs",
       "package.json",
       "!node_modules/**"
     ],
     "mac": {
-      "artifactName": "WorkDSH-${version}-${arch}.${ext}",
+      "artifactName": "SFWork-${version}-${arch}.${ext}",
       "asarUnpack": [
         "build/app-icon-mac.png",
         "build/tray-iconTemplate.png",
@@ -145,7 +145,7 @@
           ]
         }
       ],
-      "artifactName": "WorkDSH-${version}-${arch}-Portable.${ext}",
+      "artifactName": "SFWork-${version}-${arch}-Portable.${ext}",
       "icon": "build/app-icon.ico"
     },
     "nsis": {
@@ -159,10 +159,10 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "differentialPackage": false,
-      "shortcutName": "WorkDSH",
+      "shortcutName": "SFWork",
       "uninstallerIcon": "build/app-icon.ico",
       "useZip": false,
-      "artifactName": "WorkDSH-${version}-${arch}-Setup.${ext}"
+      "artifactName": "SFWork-${version}-${arch}-Setup.${ext}"
     },
     "linux": {
       "asarUnpack": [
@@ -179,20 +179,20 @@
     },
     "extraResources": [
       {
-        "from": "build/deployment/workdsh-config.json",
-        "to": "workdsh-config.json"
+        "from": "build/deployment/sfwork-config.json",
+        "to": "sfwork-config.json"
       },
       {
-        "from": "build/workdsh-runtime",
-        "to": "workdsh-runtime",
+        "from": "build/sfwork-runtime",
+        "to": "sfwork-runtime",
         "filter": [
           "runtime/cli/**",
-          "profiles/workdsh/**",
+          "profiles/sfwork/**",
           "package-cache/**",
           "node/**",
           "primary-runtime/**",
           "office-skills/**",
-          "!profiles/workdsh/node_modules/**/*.pdb"
+          "!profiles/sfwork/node_modules/**/*.pdb"
         ]
       }
     ],

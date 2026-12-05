@@ -1,14 +1,14 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { defineDomain, type Domain, type DomainFacility } from '@deepseek-ai/dsh-storage-domain';
 import { z } from 'zod';
-import { assertActorContext, parseWorkbenchSystemDefinition, parseWorkbenchRequirementsDraft, type ActorContext, type WorkbenchRequirementsRevision } from 'workdsh-contracts';
+import { assertActorContext, parseWorkbenchSystemDefinition, parseWorkbenchRequirementsDraft, type ActorContext, type WorkbenchRequirementsRevision } from 'sfwork-contracts';
 
 const draftSchema = z.object({ title: z.string().min(1).max(80), scenario: z.string().min(1).max(8000), users: z.string().min(1).max(8000), dataSources: z.string().min(1).max(8000), workflow: z.string().min(1).max(8000), firstIteration: z.string().min(1).max(8000), acceptance: z.string().min(1).max(8000), system: z.unknown().transform(parseWorkbenchSystemDefinition).optional() });
 const revisionSchema = z.object({ id: z.string(), developmentId: z.string(), parentRevisionId: z.string().optional(), owner: z.object({ organizationId: z.string(), ownerPrincipalId: z.string(), scope: z.literal('personal') }), requirements: draftSchema, createdAt: z.string(), createdBy: z.string() });
 const stateSchema = z.object({ organizationId: z.string(), principalId: z.string(), developmentId: z.string(), revisions: z.array(revisionSchema) });
 function spec(actor: ActorContext, developmentId: string) {
   const key = createHash('sha256').update(JSON.stringify([actor.organizationId, actor.principalId, developmentId])).digest('hex').slice(0, 40);
-  return defineDomain({ name: `workdsh_req_${key}`, version: 1, global: { schema: stateSchema, initial: { organizationId: actor.organizationId, principalId: actor.principalId, developmentId, revisions: [] } }, tables: {} });
+  return defineDomain({ name: `sfwork_req_${key}`, version: 1, global: { schema: stateSchema, initial: { organizationId: actor.organizationId, principalId: actor.principalId, developmentId, revisions: [] } }, tables: {} });
 }
 type RequirementsDomain = Domain<ReturnType<typeof spec>>;
 

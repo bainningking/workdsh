@@ -11,7 +11,7 @@ vi.mock('../src/enterprise-auth.ts', () => ({
   EnterpriseLogin: { login: async (origin: string) => { state.logins.push(origin); return { backendUrl: origin, actor, verify: state.verify, logout: state.logout, cancelRequests() {} } } },
   startEnterpriseAuthority: async () => ({ url: 'http://127.0.0.1:19898', key: 'a'.repeat(64), close: state.closed }),
 }))
-vi.mock('../src/enterprise-plugins.ts',()=>({installedEnterprisePlugins:vi.fn(()=>['workdsh-provider-identity-enterprise','workdsh-plugin-enterprise-collaboration']),composeInstalledEnterprisePlugins:vi.fn(async()=>['workdsh-provider-identity-enterprise','workdsh-plugin-enterprise-collaboration'])}))
+vi.mock('../src/enterprise-plugins.ts',()=>({installedEnterprisePlugins:vi.fn(()=>['sfwork-provider-identity-enterprise','sfwork-plugin-enterprise-collaboration']),composeInstalledEnterprisePlugins:vi.fn(async()=>['sfwork-provider-identity-enterprise','sfwork-plugin-enterprise-collaboration'])}))
 vi.mock('../src/owned-process.ts', () => ({ trackOwnedProcess: vi.fn(), stopOwnedProcess: state.stop, cleanOwnedProcessTree: vi.fn(async () => {}) }))
 vi.mock('node:child_process', () => ({ spawn: vi.fn() }))
 vi.mock('electron', async () => {
@@ -30,21 +30,21 @@ vi.mock('electron', async () => {
   return {
     BrowserWindow: Window,
     ipcMain: { handle: (name: string, fn: any) => { state.handlers[name] = fn } },
-    app: Object.assign(new EventEmitter(), { setActivationPolicy: vi.fn(), setName: vi.fn(), requestSingleInstanceLock: () => true, whenReady: async () => {}, quit: vi.fn(), relaunch: vi.fn(), getPath: () => state.userData, getAppPath: () => '/tmp/WorkDSH development/app' }),
+    app: Object.assign(new EventEmitter(), { setActivationPolicy: vi.fn(), setName: vi.fn(), requestSingleInstanceLock: () => true, whenReady: async () => {}, quit: vi.fn(), relaunch: vi.fn(), getPath: () => state.userData, getAppPath: () => '/tmp/SFWork development/app' }),
     shell: { openExternal: vi.fn() }, dialog: { showErrorBox: vi.fn(), showOpenDialog: vi.fn(async () => ({ canceled: true, filePaths: [] })) },
     Menu: { buildFromTemplate: (menu: any[]) => { state.menu = menu; return menu }, setApplicationMenu: vi.fn() },
   }
 })
 
 it('enforces the packaged backend, uses explicitly installed enterprise identity, and clears locally despite remote logout failure', async () => {
-  const root = mkdtempSync(join(tmpdir(), 'workdsh-lifecycle-')); state.userData = join(root, 'desktop')
+  const root = mkdtempSync(join(tmpdir(), 'sfwork-lifecycle-')); state.userData = join(root, 'desktop')
   const resourcesDescriptor = Object.getOwnPropertyDescriptor(process, 'resourcesPath')
   Object.defineProperty(process, 'resourcesPath', { value: join(root, 'resources'), configurable: true })
   mkdirSync(join(root, 'resources')); mkdirSync(state.userData)
-  writeFileSync(join(root, 'resources/workdsh-config.json'), JSON.stringify({ enterprise: { backendUrl: 'https://company.test' } }))
+  writeFileSync(join(root, 'resources/sfwork-config.json'), JSON.stringify({ enterprise: { backendUrl: 'https://company.test' } }))
   const savedBackend = JSON.stringify({ backend: 'https://other.test' })
   writeFileSync(join(state.userData, 'enterprise-backend.json'), savedBackend)
-  const source = join(root, 'bundle/profiles/workdsh'), home = join(root, 'personal')
+  const source = join(root, 'bundle/profiles/sfwork'), home = join(root, 'personal')
   for (const path of ['@deepseek-ai/dsh/lib', '@deepseek-ai/dsh-app-boot/lib', 'pnpm/bin']) mkdirSync(join(source, 'node_modules', path), { recursive: true })
   writeFileSync(join(source, 'node_modules/@deepseek-ai/dsh/package.json'), JSON.stringify({ version: '0.2.0-rc.2' }))
   writeFileSync(join(source, 'node_modules/@deepseek-ai/dsh/lib/bin.js'), '')
@@ -59,14 +59,14 @@ it('enforces the packaged backend, uses explicitly installed enterprise identity
   writeFileSync(join(source, 'profile-installation.json'), readFileSync(join(source, 'package.json')))
   mkdirSync(home); writeFileSync(join(home, 'retained'), 'personal data')
   const enterprise = enterpriseSpace(state.userData, 'https://company.test', actor)
-  const builtIn = join(source, 'node_modules/workdsh-provider-identity-enterprise')
+  const builtIn = join(source, 'node_modules/sfwork-provider-identity-enterprise')
   mkdirSync(builtIn, { recursive: true })
   writeFileSync(join(builtIn, 'package.json'), JSON.stringify({ exports: { './desktop': './dist/desktop.js' }, peerDependencies: { '@deepseek-ai/dsh': '0.2.0-rc.2' } }))
-  const collaboration = join(source, 'node_modules/workdsh-plugin-enterprise-collaboration')
+  const collaboration = join(source, 'node_modules/sfwork-plugin-enterprise-collaboration')
   mkdirSync(collaboration, {recursive:true})
   writeFileSync(join(collaboration, 'package.json'), JSON.stringify({exports:{'./desktop':'./dist/desktop.js'},peerDependencies:{'@deepseek-ai/dsh':'0.2.0-rc.2'}}))
-  vi.stubEnv('WORKDSH_BUNDLED_PROFILE', source); vi.stubEnv('WORKDSH_DSH_HOME', home)
-  vi.stubEnv('WORKDSH_NODE_EXECUTABLE', process.execPath); vi.stubEnv('WORKDSH_PRIMARY_RUNTIME', root)
+  vi.stubEnv('SFWORK_BUNDLED_PROFILE', source); vi.stubEnv('SFWORK_DSH_HOME', home)
+  vi.stubEnv('SFWORK_NODE_EXECUTABLE', process.execPath); vi.stubEnv('SFWORK_PRIMARY_RUNTIME', root)
   const { spawn } = await import('node:child_process')
   const children: any[] = []
   vi.mocked(spawn).mockImplementation(() => {
@@ -74,7 +74,7 @@ it('enforces the packaged backend, uses explicitly installed enterprise identity
     children.push(child); return child as any
   })
   try {
-    await import('../src/workdsh-main.ts')
+    await import('../src/sfwork-main.ts')
     const { app: startupApp } = await import('electron')
     if (process.platform === 'darwin') expect(startupApp.setActivationPolicy).toHaveBeenCalledWith('regular')
     else expect(startupApp.setActivationPolicy).not.toHaveBeenCalled()
@@ -82,24 +82,24 @@ it('enforces the packaged backend, uses explicitly installed enterprise identity
     const entry = state.windows[0]
     expect(decodeURIComponent(entry.url)).toContain('<p>https://company.test</p>')
     expect(decodeURIComponent(entry.url)).not.toContain('name="portal"')
-    entry.webContents.emit('will-navigate', { preventDefault: vi.fn() }, 'workdsh://enterprise?portal=https%3A%2F%2Fevil.test')
+    entry.webContents.emit('will-navigate', { preventDefault: vi.fn() }, 'sfwork://enterprise?portal=https%3A%2F%2Fevil.test')
     await vi.waitFor(() => expect(state.windows).toHaveLength(2))
     const loginPage = state.windows[1]
     expect(loginPage.url).toMatch(/^data:text\/html/)
     expect(vi.mocked(spawn)).not.toHaveBeenCalled()
-    const signIn = state.handlers['workdsh:enterprise-login']!
+    const signIn = state.handlers['sfwork:enterprise-login']!
     expect(await signIn({ sender: {} }, { account: 'a', password: 'secret' })).toEqual({ error: '此页面不能发起企业登录' })
     expect(await signIn({ sender: loginPage.webContents }, { account: 'a', password: 'secret' })).toEqual({})
     expect(state.logins).toEqual(['https://company.test'])
     expect(readFileSync(join(state.userData, 'enterprise-backend.json'), 'utf8')).toBe(savedBackend)
     expect(spawn).toHaveBeenCalledOnce()
-    expect(state.handlers['workdsh:enterprise-install']).toBeUndefined()
-    expect(existsSync(join(enterprise.home, 'profiles/workdsh/node_modules/workdsh-provider-identity-enterprise'))).toBe(false)
+    expect(state.handlers['sfwork:enterprise-install']).toBeUndefined()
+    expect(existsSync(join(enterprise.home, 'profiles/sfwork/node_modules/sfwork-provider-identity-enterprise'))).toBe(false)
     const launch = vi.mocked(spawn).mock.calls[0]!
     expect(launch[2]?.env?.DSH_HOME).toBe(enterprise.home)
     expect(launch[2]?.env?.DSH_AGENTS_HOME).toBe(join(enterprise.root, 'agents'))
     expect(launch[1]?.join(' ')).not.toContain('secret')
-    expect(launch[1]).toEqual([join(enterprise.home, '.workdsh-host.mjs'), '--no-open'])
+    expect(launch[1]).toEqual([join(enterprise.home, '.sfwork-host.mjs'), '--no-open'])
     const { app } = await import('electron')
     app.emit('activate')
     expect(app.relaunch).not.toHaveBeenCalled()
@@ -116,7 +116,7 @@ it('enforces the packaged backend, uses explicitly installed enterprise identity
     finishLoad()
     await vi.waitFor(() => expect(loadingPage.destroyed).toBe(true))
     state.loadGate = undefined
-    expect(workspace.options.webPreferences.partition).toMatch(/^workdsh-enterprise-/)
+    expect(workspace.options.webPreferences.partition).toMatch(/^sfwork-enterprise-/)
     expect(workspace.options.webPreferences.preload).toBeUndefined()
     expect(workspace.options.webPreferences.sandbox).toBe(true)
     expect(await signIn({ sender: workspace.webContents }, { account: 'b', password: 'secret' })).toHaveProperty('error')
@@ -129,7 +129,7 @@ it('enforces the packaged backend, uses explicitly installed enterprise identity
     expect(dialog.showErrorBox).toHaveBeenCalledWith('本机已退出', expect.stringContaining('远端撤销尚未确认'))
     expect(readFileSync(join(home, 'retained'), 'utf8')).toBe('personal data')
     const personalEntry = state.windows[3]
-    personalEntry.webContents.emit('will-navigate', { preventDefault() {} }, 'workdsh://personal')
+    personalEntry.webContents.emit('will-navigate', { preventDefault() {} }, 'sfwork://personal')
     await vi.waitFor(() => expect(spawn).toHaveBeenCalledTimes(2))
     expect(vi.mocked(spawn).mock.calls[1]?.[2]?.env?.DSH_HOME).toBe(home)
     app.emit('activate')
@@ -143,7 +143,7 @@ it('enforces the packaged backend, uses explicitly installed enterprise identity
     // A failed patch write happens after authority startup; it must leave no credential file/bridge.
     rmSync(join(enterprise.home, '.enterprise-desktop.patch.yml'))
     mkdirSync(join(enterprise.home, '.enterprise-desktop.patch.yml'))
-    state.windows[5].webContents.emit('will-navigate', { preventDefault() {} }, 'workdsh://enterprise?portal=https%3A%2F%2Fcompany.test')
+    state.windows[5].webContents.emit('will-navigate', { preventDefault() {} }, 'sfwork://enterprise?portal=https%3A%2F%2Fcompany.test')
     await vi.waitFor(() => expect(state.windows).toHaveLength(7))
     expect(await signIn({ sender: state.windows[6].webContents }, { account: 'a', password: 'secret' })).toHaveProperty('error')
     expect(state.closed).toHaveBeenCalledTimes(2); expect(state.logout).toHaveBeenCalledTimes(2)
@@ -152,7 +152,7 @@ it('enforces the packaged backend, uses explicitly installed enterprise identity
     expect(state.windows[7].url).toMatch(/^data:text\/html/)
     // A bad local device record fails before enterprise owns the login; revoke that newly admitted session too.
     writeFileSync(join(enterprise.root, 'device.json'), JSON.stringify({ deviceId: false }))
-    state.windows[7].webContents.emit('will-navigate', { preventDefault() {} }, 'workdsh://enterprise?portal=https%3A%2F%2Fcompany.test')
+    state.windows[7].webContents.emit('will-navigate', { preventDefault() {} }, 'sfwork://enterprise?portal=https%3A%2F%2Fcompany.test')
     await vi.waitFor(() => expect(state.windows).toHaveLength(9))
     expect(await signIn({ sender: state.windows[8].webContents }, { account: 'a', password: 'secret' })).toHaveProperty('error')
     expect(state.logout).toHaveBeenCalledTimes(3); expect(state.closed).toHaveBeenCalledTimes(2)

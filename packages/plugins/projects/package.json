@@ -1,5 +1,5 @@
 {
-  "name": "workdsh-plugin-projects",
+  "name": "sfwork-plugin-projects",
   "version": "0.1.0-alpha.4",
   "private": false,
   "type": "module",
@@ -24,7 +24,7 @@
     "locale/*.json"
   ],
   "scripts": {
-    "build": "node ../../../apps/web/node_modules/pnpm/bin/pnpm.cjs --dir ../../../apps/web --filter workdsh-contracts build && node ../../../apps/web/node_modules/pnpm/bin/pnpm.cjs --dir ../../../apps/web --filter workdsh-ui build && tsc -p tsconfig.json && node ../../../apps/web/scripts/build-projects.mjs",
+    "build": "node ../../../apps/web/node_modules/pnpm/bin/pnpm.cjs --dir ../../../apps/web --filter sfwork-contracts build && node ../../../apps/web/node_modules/pnpm/bin/pnpm.cjs --dir ../../../apps/web --filter sfwork-ui build && tsc -p tsconfig.json && node ../../../apps/web/scripts/build-projects.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node ../../../apps/web/node_modules/pnpm/bin/pnpm.cjs --dir ../../../apps/web build && node --test tests/*.test.mjs"
   },
@@ -45,7 +45,7 @@
     "@deepseek-ai/dsh-client-ui-renderer": "0.2.2-rc.1",
     "@deepseek-ai/dsh-client-ui-conversation": "0.2.2-rc.1",
     "@deepseek-ai/dsh-client-store": "0.2.2-rc.1",
-    "workdsh-ui": "workspace:*",
+    "sfwork-ui": "workspace:*",
     "@deepseek-ai/dsh-client-ui-primitives": "0.2.2-rc.1",
     "@deepseek-ai/dsh-client-ui-input-trigger": "0.2.2-rc.1",
     "react-dom": "19.2.4",
@@ -70,8 +70,8 @@
     "@types/node": "22.19.0",
     "@types/react": "19.2.14",
     "react": "19.2.4",
-    "workdsh-contracts": "workspace:*",
-    "workdsh-ui": "workspace:*",
+    "sfwork-contracts": "workspace:*",
+    "sfwork-ui": "workspace:*",
     "@deepseek-ai/dsh-client-ui-renderer": "0.2.2-rc.1",
     "@deepseek-ai/dsh-client-ui-conversation": "0.2.2-rc.1",
     "@deepseek-ai/dsh-client-store": "0.2.2-rc.1",

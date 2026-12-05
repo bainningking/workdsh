@@ -1,4 +1,4 @@
-# WorkDSH Desktop 3.0.0-alpha.3
+# SFWork Desktop 3.0.0-alpha.3
 
 本次为专家预设目录修复版本，基于已通过检查的 `main` 合并提交 `069110dce84e63a1d26f1055b69f7b149ab6a439`。继续使用官方 DeepSeek Harness **0.2.1-rc.2**，保留完整原生对话与工作台并排布局。
 
@@ -16,14 +16,14 @@
 
 ## 下载与升级
 
-- Windows x64：`WorkDSH-3.0.0-alpha.3-x64-Setup.exe`。
-- macOS Apple Silicon：`WorkDSH-3.0.0-alpha.3-arm64.dmg`。
-- macOS Intel：`WorkDSH-3.0.0-alpha.3-x64.dmg`。
-- 企业连接继续独立提供 `workdsh-enterprise-connection-0.1.0-alpha.2.tgz` 和 ZIP，基础安装包不预装企业账号与协作插件。
+- Windows x64：`SFWork-3.0.0-alpha.3-x64-Setup.exe`。
+- macOS Apple Silicon：`SFWork-3.0.0-alpha.3-arm64.dmg`。
+- macOS Intel：`SFWork-3.0.0-alpha.3-x64.dmg`。
+- 企业连接继续独立提供 `sfwork-enterprise-connection-0.1.0-alpha.2.tgz` 和 ZIP，基础安装包不预装企业账号与协作插件。
 - 附件名称带构建平台前缀；下载后可依据 `SHA256SUMS` 核对完整性。本次 macOS DMG 未签名。
 
 Desktop 与 Web 的 DSH Host、Client 和 SDK npm 包统一为 `0.2.1-rc.2`。Intel 的 Node、pnpm、Python、Office 资源及预编译工具仍来自单独校验的官方 `0.2.1-rc.1` Intel 归档，保留其真实元数据，不代表 DSH npm 底座回退。
 
 当前产品仍为 Alpha。升级前请备份本地配置和数据；已经配置的独立专家目录应继续保留。第三方插件仍须满足当前 DSH 版本要求。
 
-开源地址：[github.com/techflag/workdsh](https://github.com/techflag/workdsh)
+开源地址：[github.com/techflag/sfwork](https://github.com/techflag/sfwork)

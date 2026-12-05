@@ -1,9 +1,9 @@
 {
-  "name": "workdsh-plugin-quality-analysis",
+  "name": "sfwork-plugin-quality-analysis",
   "version": "3.0.0-alpha.57",
   "private": true,
   "type": "module",
-  "description": "WorkDSH quality-analysis business workbench; installation acceptance in progress.",
+  "description": "SFWork quality-analysis business workbench; installation acceptance in progress.",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -27,20 +27,20 @@
     "client": {
       "platform": "web",
       "inject": [
-        "workdsh-plugin-workbenches",
+        "sfwork-plugin-workbenches",
         "@deepseek-ai/dsh-client-ui-layout",
         "@deepseek-ai/dsh-client-ui-conversation",
         "@deepseek-ai/dsh-client-ui-workspace"
       ],
       "external": [
-        "workdsh-plugin-library/client",
-        "workdsh-plugin-workbenches/client"
+        "sfwork-plugin-library/client",
+        "sfwork-plugin-workbenches/client"
       ]
     }
   },
-  "workdsh": {
+  "sfwork": {
     "workbench": {
-      "id": "workdsh.quality-analysis",
+      "id": "sfwork.quality-analysis",
       "title": "质量分析",
       "description": "检验数据、缺陷分析和可追溯报告",
       "protocolVersion": "1.0",
@@ -67,8 +67,8 @@
     "@deepseek-ai/cordis": "4.1.0",
     "@deepseek-ai/dsh-storage-domain": "0.2.2-rc.1",
     "@deepseek-ai/dsh-client-connection": "0.2.2-rc.1",
-    "workdsh-plugin-library": "0.1.0-alpha.8",
-    "workdsh-plugin-workbenches": "3.0.0-alpha.49",
+    "sfwork-plugin-library": "0.1.0-alpha.8",
+    "sfwork-plugin-workbenches": "3.0.0-alpha.49",
     "@deepseek-ai/dsh-client-ui-layout": "0.2.2-rc.1",
     "@deepseek-ai/dsh-api-session-controller": "0.2.2-rc.1",
     "@deepseek-ai/dsh-client-ui-conversation": "0.2.2-rc.1",
@@ -82,11 +82,11 @@
     "@types/node": "22.19.0",
     "@types/react": "19.2.14",
     "react": "19.2.4",
-    "workdsh-contracts": "workspace:*",
-    "workdsh-plugin-library": "workspace:*",
+    "sfwork-contracts": "workspace:*",
+    "sfwork-plugin-library": "workspace:*",
     "@deepseek-ai/dsh-client-ui-layout": "0.2.2-rc.1",
-    "workdsh-tabular": "workspace:*",
-    "workdsh-plugin-workbenches": "workspace:*",
+    "sfwork-tabular": "workspace:*",
+    "sfwork-plugin-workbenches": "workspace:*",
     "@deepseek-ai/dsh-api-session-controller": "0.2.2-rc.1",
     "@deepseek-ai/dsh-client-ui-conversation": "0.2.2-rc.1",
     "@deepseek-ai/dsh-client-ui-workspace": "0.2.2-rc.1"

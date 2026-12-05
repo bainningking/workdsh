@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const require = createRequire(new URL('../../../../apps/web/package.json', import.meta.url));
 const { build } = require('esbuild');
-const built = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/registry.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'workdsh-contracts': fileURLToPath(new URL('../../../contracts/src/workbenches.ts', import.meta.url)) } });
+const built = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/registry.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'sfwork-contracts': fileURLToPath(new URL('../../../contracts/src/workbenches.ts', import.meta.url)) } });
 const { WorkbenchRegistry } = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString('base64')}`);
 const descriptor = { id: 'techflag.quality-analysis', title: '质量分析', description: '', protocolVersion: '1.0', layout: 'full-page', hostCompatibility: { sdk: '^1.0.0', harness: '0.2.1-rc.1' }, capabilities: ['library.read', 'ai.draft'] };
 const receipt = { packageName: 'quality-workbench', version: '1.0.0', sha256: 'a'.repeat(64) };

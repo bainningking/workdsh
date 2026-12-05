@@ -1,8 +1,8 @@
-# WorkDSH Desktop 外壳
+# SFWork Desktop 外壳
 
 [English](README.md)
 
-本包构建 Electron 应用，包含一套个人运行时 Profile。官方 DeepSeek Harness 拥有 Host、完整 Web 客户端及核心执行；共享 WorkDSH 功能包提供经核对的 Profile 所选产品能力，不代表预装全部专家定义、Skill 或 MCP 服务。企业账号和协作作为外置插件显式安装，基础安装包不预装；通知及独立业务应用同样是可选外置插件。
+本包构建 Electron 应用，包含一套个人运行时 Profile。官方 DeepSeek Harness 拥有 Host、完整 Web 客户端及核心执行；共享 SFWork 功能包提供经核对的 Profile 所选产品能力，不代表预装全部专家定义、Skill 或 MCP 服务。企业账号和协作作为外置插件显式安装，基础安装包不预装；通知及独立业务应用同样是可选外置插件。
 
 ## 个人与企业连接
 
@@ -19,14 +19,14 @@
 企业管理员先复制 `config/enterprise.example.json` 并填写后台地址，再打包：
 
 ```json
-{"enterprise":{"backendUrl":"https://workdsh.company.com"}}
+{"enterprise":{"backendUrl":"https://sfwork.company.com"}}
 ```
 
 ```sh
-WORKDSH_DEPLOYMENT_CONFIG=/absolute/path/company.json corepack yarn workspace dsh-plugin-desktop package:dir
+SFWORK_DEPLOYMENT_CONFIG=/absolute/path/company.json corepack yarn workspace dsh-plugin-desktop package:dir
 ```
 
-打包将校验后的配置写入应用 Resources 的 `workdsh-config.json`，员工入口只显示该地址，不允许改写。配置只接受 `enterprise.backendUrl`，拒绝密码或 Key。未设置此环境变量的个人构建生成空配置，不沿用上一次公司的地址。开发可运行 `corepack yarn dev` 并手填地址，或用 `WORKDSH_ENTERPRISE_PORTAL` 预填；这不是企业交付配置。
+打包将校验后的配置写入应用 Resources 的 `sfwork-config.json`，员工入口只显示该地址，不允许改写。配置只接受 `enterprise.backendUrl`，拒绝密码或 Key。未设置此环境变量的个人构建生成空配置，不沿用上一次公司的地址。开发可运行 `corepack yarn dev` 并手填地址，或用 `SFWORK_ENTERPRISE_PORTAL` 预填；这不是企业交付配置。
 
 ## 开发与验证
 
@@ -36,7 +36,7 @@ WORKDSH_DEPLOYMENT_CONFIG=/absolute/path/company.json corepack yarn workspace ds
 corepack yarn install --immutable
 corepack pnpm --dir apps/web install --frozen-lockfile
 corepack pnpm --dir apps/web build
-node apps/desktop/scripts/pack-workdsh-profile.mjs apps/web
+node apps/desktop/scripts/pack-sfwork-profile.mjs apps/web
 corepack yarn dev
 ```
 
@@ -53,10 +53,10 @@ corepack yarn check:desktop-dsh-alignment
 
 `corepack yarn release:pack` 构建并打包同一提交的 Web 源码与经过核对的 Desktop 组合，保留干净源码发行门禁。Web 发行目录同时生成 `desktop-release-manifest.json` 与对应哈希命名制品，供已发布 Desktop 打包使用。
 
-先构建共享功能及其必要支撑包。`pack-workdsh-profile.mjs` 在 `build/workdsh-profile-release` 生成不可变制品与版本/哈希清单；其他候选通过 `WORKDSH_RELEASE_DIRECTORY` 显式选择。运行时准备安装固定官方版本，生成可移植锁文件，并携带 pnpm JavaScript CLI 支持显式插件操作。`scripts/workdsh-package-boundary.mjs` 中的包清单定义经核对的默认 bundle 与必要支撑包，企业插件不包含在基础安装包中。同一 Profile 保留固定的 SkillHub 0.2.16 和 dshmarket 1.66.8 目录集成，不代表目录内容全部安装或经 WorkDSH 审核。不打包正在使用的用户配置或凭据。
+先构建共享功能及其必要支撑包。`pack-sfwork-profile.mjs` 在 `build/sfwork-profile-release` 生成不可变制品与版本/哈希清单；其他候选通过 `SFWORK_RELEASE_DIRECTORY` 显式选择。运行时准备安装固定官方版本，生成可移植锁文件，并携带 pnpm JavaScript CLI 支持显式插件操作。`scripts/sfwork-package-boundary.mjs` 中的包清单定义经核对的默认 bundle 与必要支撑包，企业插件不包含在基础安装包中。同一 Profile 保留固定的 SkillHub 0.2.16 和 dshmarket 1.66.8 目录集成，不代表目录内容全部安装或经 SFWork 审核。不打包正在使用的用户配置或凭据。
 
 `upstream.json` 按用户明确要求，将 Desktop 与 Web 实际使用的 Host、Client 和 SDK npm 包统一固定为官方 **DSH 0.2.1-rc.2**。产品构建使用已发布包，不导入或编译官方源码。既有应用与 Profile 的实际版本需单独核验；版本一致性、Desktop 检查与打包运行时验收全部通过后才能宣布升级完成，Web 预览证据不能代替。默认选择经过验证的官方稳定版。
 
 官方 Desktop 归档单独提供 Node、pnpm、Python、Office 资源和预编译命令工具，每个目标记录实际归档版本、URL、大小和 SHA-512。上游尚未发布 Intel `rc.2` 归档，因此 Intel 工具明确使用官方 `0.2.1-rc.1` 归档并保留原始运行时元数据。这不会降级 DSH npm 包，也不启用自动回退；Intel 发行仍须通过实际安装包 x64 Resources 的验证。
 
-外壳源码与打包脚本位于本目录，共享 WorkDSH 功能源码位于仓库 `packages/`。官方 DSH 通过已发布包接入，不检出其源码。企业管理与模型转发由独立的 WorkDSH Admin 仓库负责。参见 [Desktop 归属](../../docs/desktop-boundaries.md)。
+外壳源码与打包脚本位于本目录，共享 SFWork 功能源码位于仓库 `packages/`。官方 DSH 通过已发布包接入，不检出其源码。企业管理与模型转发由独立的 SFWork Admin 仓库负责。参见 [Desktop 归属](../../docs/desktop-boundaries.md)。

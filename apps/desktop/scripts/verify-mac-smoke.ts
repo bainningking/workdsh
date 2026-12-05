@@ -55,7 +55,7 @@ function defaultOptions(): MacSmokeVerificationOptions {
       ? join(packageRoot, 'dist', 'mac-smoke')
       : resolve(process.argv[2]),
     targetArch: process.argv[3] === 'x64' ? 'x64' : 'arm64',
-    productName: 'WorkDSH',
+    productName: 'SFWork',
     listDmgs,
     makeMountPoint: () => mkdtempSync(join(tmpdir(), 'dsh-desktop-dmg-smoke-')),
     run,
@@ -132,7 +132,7 @@ export function verifyMacSmoke(
       throw new Error(`packaged application archive is empty: ${appAsarPath}`)
     }
 
-    const runtimeRoot = join(appPath, 'Contents', 'Resources', 'workdsh-runtime', 'primary-runtime')
+    const runtimeRoot = join(appPath, 'Contents', 'Resources', 'sfwork-runtime', 'primary-runtime')
     verifyOfficialRuntimeProvenance(runtimeRoot,`mac-${options.targetArch}`)
     for (const [label, path] of [
       ['Python', join(runtimeRoot, 'dependencies', 'python', 'bin', 'python3')],

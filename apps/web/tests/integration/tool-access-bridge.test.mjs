@@ -84,7 +84,7 @@ async function boot(root, selectedBySession, config = {}) {
   const ctx = new Context();
   try {
     ctx.provide('systemPrompt', { tools() {}, section() {}, getSectionOrder() { return 0; } });
-    ctx.provide('workdshIdentity', createIdentity(selectedBySession, config.identityKind));
+    ctx.provide('sfworkIdentity', createIdentity(selectedBySession, config.identityKind));
     await ctx.plugin(Storage);
     await ctx.plugin(JsonStorage, { root });
     await ctx.plugin(StorageDomain, { backend: 'json' });
@@ -110,7 +110,7 @@ async function execute(ctx, sessionId, name = 'governed_echo') {
 }
 
 test('official tool pipeline auto-binds a personal Session, denies unauthorized actors and audits final outcomes', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'workdsh-tool-access-'));
+  const root = await mkdtemp(join(tmpdir(), 'sfwork-tool-access-'));
   const selected = new Map([['session-a', ['owner-a', 'personal-owner']]]);
   const counters = { executed: 0 };
   let ctx;
@@ -119,7 +119,7 @@ test('official tool pipeline auto-binds a personal Session, denies unauthorized 
     registerFixtures(ctx, counters);
     assert.equal((await execute(ctx, 'session-a')).isError, false);
     assert.equal(counters.executed, 1);
-    assert.equal(ctx.workdshAccess.sessionOwner('session-a').ownerPrincipalId, 'owner-a');
+    assert.equal(ctx.sfworkAccess.sessionOwner('session-a').ownerPrincipalId, 'owner-a');
 
     selected.set('session-a', ['member-a', 'personal-owner']);
     const denied = await execute(ctx, 'session-a');
@@ -127,7 +127,7 @@ test('official tool pipeline auto-binds a personal Session, denies unauthorized 
     assert.match(denied.error.message, /access\/not-granted/);
     assert.equal(counters.executed, 1, 'denied calls never reach the tool body');
 
-    await ctx.workdshAccess.putGrant(
+    await ctx.sfworkAccess.putGrant(
       { principalId: 'owner-a', organizationId: 'personal-owner', requestId: 'grant-request', resolvedBy: 'test-session-identity' },
       { organizationId: 'personal-owner', ownerPrincipalId: 'owner-a', scope: 'personal' },
       {
@@ -139,8 +139,8 @@ test('official tool pipeline auto-binds a personal Session, denies unauthorized 
     assert.equal((await execute(ctx, 'session-a', 'governed_failure')).isError, true);
     assert.equal(counters.executed, 2);
 
-    await ctx.workdshToolAccess.flush();
-    const events = ctx.workdshAudit.snapshot();
+    await ctx.sfworkToolAccess.flush();
+    const events = ctx.sfworkAudit.snapshot();
     assert.ok(events.some((event) => event.action === 'tool.execute' && event.outcome === 'denied' && event.code === 'access/not-granted'));
     assert.ok(events.some((event) => event.action === 'tool.execute' && event.outcome === 'succeeded' && event.code === 'tool/succeeded'));
     assert.ok(events.some((event) => event.action === 'tool.execute' && event.outcome === 'failed' && event.code === 'tool/failed'));
@@ -153,7 +153,7 @@ test('official tool pipeline auto-binds a personal Session, denies unauthorized 
 });
 
 test('explicit Session ownership survives restart and cannot be replaced', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'workdsh-runtime-binding-'));
+  const root = await mkdtemp(join(tmpdir(), 'sfwork-runtime-binding-'));
   const selected = new Map([['session-team', ['owner-a', 'personal-owner']]]);
   let first;
   let second;
@@ -162,9 +162,9 @@ test('explicit Session ownership survives restart and cannot be replaced', async
     registerFixtures(first, { executed: 0 });
     assert.equal((await execute(first, 'session-team')).isError, true);
     const actor = { principalId: 'owner-a', organizationId: 'personal-owner', requestId: 'bind-request', resolvedBy: 'test-session-identity' };
-    const bound = await first.workdshAccess.bindSession(actor, { sessionId: 'session-team', workspaceId: 'workspace-a' });
+    const bound = await first.sfworkAccess.bindSession(actor, { sessionId: 'session-team', workspaceId: 'workspace-a' });
     await assert.rejects(
-      first.workdshAccess.bindSession(
+      first.sfworkAccess.bindSession(
         { principalId: 'member-a', organizationId: 'personal-owner', requestId: 'replace-request', resolvedBy: 'test-session-identity' },
         { sessionId: 'session-team', workspaceId: 'workspace-a' },
       ),
@@ -175,8 +175,8 @@ test('explicit Session ownership survives restart and cannot be replaced', async
 
     second = await boot(root, selected, { autoBindPersonalSessions: false });
     registerFixtures(second, { executed: 0 });
-    assert.equal(second.workdshAccess.sessionOwner('session-team').revision, bound.revision);
-    const runtime = await second.workdshAccess.resolveRuntime(
+    assert.equal(second.sfworkAccess.sessionOwner('session-team').revision, bound.revision);
+    const runtime = await second.sfworkAccess.resolveRuntime(
       { ...actor, requestId: 'resume-request', sessionId: 'session-team' },
       { sessionId: 'session-team', workspaceId: 'workspace-a', runtimeId: 'resumed-runtime', isolation: 'process' },
     );
@@ -191,7 +191,7 @@ test('explicit Session ownership survives restart and cannot be replaced', async
 });
 
 test('trusted Session ingress binds before create, preserves retry ownership and authorizes resume', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'workdsh-session-ingress-'));
+  const root = await mkdtemp(join(tmpdir(), 'sfwork-session-ingress-'));
   const selected = new Map();
   const createCalls = [];
   const resumeCalls = [];
@@ -207,7 +207,7 @@ test('trusted Session ingress binds before create, preserves retry ownership and
       },
       async create(request) {
         const sessionId = String(request.sessionId);
-        assert.equal(ctx.workdshAccess.sessionOwner(sessionId)?.ownerPrincipalId, 'owner-a', 'owner is durable before official create');
+        assert.equal(ctx.sfworkAccess.sessionOwner(sessionId)?.ownerPrincipalId, 'owner-a', 'owner is durable before official create');
         createCalls.push(sessionId);
         if (failCreate.delete(sessionId)) throw Object.assign(new Error('fixture create failed'), { code: 'session/create-fixture' });
         existingSessions.add(sessionId);
@@ -221,31 +221,31 @@ test('trusted Session ingress binds before create, preserves retry ownership and
     await ctx.plugin(SessionAccessBridge, { runtimeId: 'session-ingress-test' });
 
     await assert.rejects(
-      ctx.workdshSessionAccess.create({ sessionId: 'session-orphan', cwd: '/tmp' }),
+      ctx.sfworkSessionAccess.create({ sessionId: 'session-orphan', cwd: '/tmp' }),
       { code: 'access/unbound-session-adoption' },
     );
-    assert.equal(ctx.workdshAccess.sessionOwner('session-orphan'), undefined);
+    assert.equal(ctx.sfworkAccess.sessionOwner('session-orphan'), undefined);
 
-    await assert.rejects(ctx.workdshSessionAccess.create({ sessionId: 'session-retry', cwd: '/tmp' }), /fixture create failed/);
-    assert.equal(ctx.workdshAccess.sessionOwner('session-retry')?.ownerPrincipalId, 'owner-a');
+    await assert.rejects(ctx.sfworkSessionAccess.create({ sessionId: 'session-retry', cwd: '/tmp' }), /fixture create failed/);
+    assert.equal(ctx.sfworkAccess.sessionOwner('session-retry')?.ownerPrincipalId, 'owner-a');
 
     selected.set('session-retry', ['member-a', 'personal-owner']);
     await assert.rejects(
-      ctx.workdshSessionAccess.create({ sessionId: 'session-retry', cwd: '/tmp' }),
+      ctx.sfworkSessionAccess.create({ sessionId: 'session-retry', cwd: '/tmp' }),
       { code: 'access/session-owner-conflict' },
     );
     assert.deepEqual(createCalls, ['session-retry'], 'an ownership conflict never reaches the official controller');
 
     selected.set('session-retry', ['owner-a', 'personal-owner']);
-    assert.equal((await ctx.workdshSessionAccess.create({ sessionId: 'session-retry', cwd: '/tmp' })).sessionId, 'session-retry');
-    const generated = await ctx.workdshSessionAccess.create({ cwd: '/tmp' });
+    assert.equal((await ctx.sfworkSessionAccess.create({ sessionId: 'session-retry', cwd: '/tmp' })).sessionId, 'session-retry');
+    const generated = await ctx.sfworkSessionAccess.create({ cwd: '/tmp' });
     assert.match(String(generated.sessionId), /^session-/);
-    assert.equal(ctx.workdshAccess.sessionOwner(String(generated.sessionId))?.ownerPrincipalId, 'owner-a');
+    assert.equal(ctx.sfworkAccess.sessionOwner(String(generated.sessionId))?.ownerPrincipalId, 'owner-a');
 
     selected.set('session-retry', ['member-a', 'personal-owner']);
-    await assert.rejects(ctx.workdshSessionAccess.resolveAgent('session-retry'), { code: 'access/not-granted' });
+    await assert.rejects(ctx.sfworkSessionAccess.resolveAgent('session-retry'), { code: 'access/not-granted' });
     assert.deepEqual(resumeCalls, [], 'unauthorized resume never reaches the official controller');
-    await ctx.workdshAccess.putGrant(
+    await ctx.sfworkAccess.putGrant(
       { principalId: 'owner-a', organizationId: 'personal-owner', requestId: 'session-grant', resolvedBy: 'test-session-identity' },
       { organizationId: 'personal-owner', ownerPrincipalId: 'owner-a', scope: 'personal' },
       {
@@ -253,11 +253,11 @@ test('trusted Session ingress binds before create, preserves retry ownership and
         resource: { domain: 'session', id: 'session-retry' }, actions: ['use'], revision: 'session-retry-grant-1',
       },
     );
-    assert.ok('agent' in await ctx.workdshSessionAccess.resolveAgent('session-retry'));
+    assert.ok('agent' in await ctx.sfworkSessionAccess.resolveAgent('session-retry'));
     assert.deepEqual(resumeCalls, ['session-retry']);
 
-    await ctx.workdshToolAccess.flush();
-    const events = ctx.workdshAudit.snapshot();
+    await ctx.sfworkToolAccess.flush();
+    const events = ctx.sfworkAudit.snapshot();
     assert.ok(events.some((event) => event.action === 'session.create' && event.outcome === 'failed' && event.code === 'session/create-fixture'));
     assert.ok(events.some((event) => event.action === 'session.create' && event.outcome === 'denied' && event.code === 'access/unbound-session-adoption'));
     assert.ok(events.some((event) => event.action === 'session.create' && event.outcome === 'succeeded'));
@@ -270,7 +270,7 @@ test('trusted Session ingress binds before create, preserves retry ownership and
 
 
 test('fixed-member team Host explicitly binds native Sessions but rejects another member', async () => {
-  const root=await mkdtemp(join(tmpdir(),'workdsh-fixed-member-'));let ctx;
+  const root=await mkdtemp(join(tmpdir(),'sfwork-fixed-member-'));let ctx;
   const selected=new Map([['native-owner',['owner-a','personal-owner']],['native-other',['member-a','personal-owner']]]);
   try {
     ctx=await boot(root,selected,{identityKind:'team'});registerFixtures(ctx,{executed:0});
@@ -278,55 +278,55 @@ test('fixed-member team Host explicitly binds native Sessions but rejects anothe
     await ctx.fiber.dispose();ctx=undefined;
     ctx=await boot(root,selected,{identityKind:'team',autoBindFixedMemberSessions:true});registerFixtures(ctx,{executed:0});
     assert.equal((await execute(ctx,'native-owner')).isError,false);
-    assert.equal(ctx.workdshAccess.sessionOwner('native-owner').ownerPrincipalId,'owner-a');
+    assert.equal(ctx.sfworkAccess.sessionOwner('native-owner').ownerPrincipalId,'owner-a');
     assert.equal((await execute(ctx,'native-other')).isError,true);
-    assert.equal(ctx.workdshAccess.sessionOwner('native-other'),undefined);
+    assert.equal(ctx.sfworkAccess.sessionOwner('native-other'),undefined);
   }finally{if(ctx)await ctx.fiber.dispose();await rm(root,{recursive:true,force:true});}
 });
 
 test('enterprise Session listing and cold reads hide foreign and unbound sessions even for organization owner', async()=>{
- const root=await mkdtemp(join(tmpdir(),'workdsh-session-read-'));let ctx;
+ const root=await mkdtemp(join(tmpdir(),'sfwork-session-read-'));let ctx;
  const selected=new Map();const inspected=[];
  try {
   ctx=await boot(root,selected,{identityKind:'team',autoBindPersonalSessions:false});
   const actor=id=>({principalId:id,organizationId:'personal-owner',requestId:'read-'+id,resolvedBy:'test'});
-  await ctx.workdshAccess.bindSession(actor('owner-a'),{sessionId:'session-own'});
-  await ctx.workdshAccess.bindSession(actor('member-a'),{sessionId:'session-foreign'});
+  await ctx.sfworkAccess.bindSession(actor('owner-a'),{sessionId:'session-own'});
+  await ctx.sfworkAccess.bindSession(actor('member-a'),{sessionId:'session-foreign'});
   ctx.provide('sessionController',{
    async list(){return {items:['session-own','session-foreign','session-legacy'].map(sessionId=>({sessionId,title:sessionId}))}},
    async inspect(sessionId){inspected.push(sessionId);return {meta:{id:sessionId},events:[]}},
   });
   await ctx.plugin(SessionAccessBridge,{runtimeId:'enterprise-read'});
-  assert.deepEqual((await ctx.workdshSessionAccess.list({},new AbortController().signal)).items.map(x=>x.sessionId),['session-own']);
-  await ctx.workdshSessionAccess.inspect('session-own');
-  for(const id of ['session-foreign','session-legacy','session-missing'])await assert.rejects(()=>ctx.workdshSessionAccess.inspect(id),ApiSessionNotFound);
+  assert.deepEqual((await ctx.sfworkSessionAccess.list({},new AbortController().signal)).items.map(x=>x.sessionId),['session-own']);
+  await ctx.sfworkSessionAccess.inspect('session-own');
+  for(const id of ['session-foreign','session-legacy','session-missing'])await assert.rejects(()=>ctx.sfworkSessionAccess.inspect(id),ApiSessionNotFound);
   assert.deepEqual(inspected,['session-own'],'denial must happen before native persistence reads');
   selected.set('session-own',['owner-b','organization-b']);
-  await assert.rejects(()=>ctx.workdshSessionAccess.inspect('session-own'),ApiSessionNotFound);
+  await assert.rejects(()=>ctx.sfworkSessionAccess.inspect('session-own'),ApiSessionNotFound);
  }finally{if(ctx)await ctx.fiber.dispose();await rm(root,{recursive:true,force:true})}
 });
 
 test('personal Session reads retain native listing and unbound historical inspection',async()=>{
- const root=await mkdtemp(join(tmpdir(),'workdsh-personal-read-'));let ctx;
+ const root=await mkdtemp(join(tmpdir(),'sfwork-personal-read-'));let ctx;
  try{ctx=await boot(root,new Map());const value={items:[{sessionId:'legacy-personal'}]},history={meta:{id:'legacy-personal'},events:[]};
  ctx.provide('sessionController',{async list(){return value},async inspect(){return history}});
  await ctx.plugin(SessionAccessBridge);
- assert.equal(await ctx.workdshSessionAccess.list({},new AbortController().signal),value);
- assert.equal(await ctx.workdshSessionAccess.inspect('legacy-personal'),history);
+ assert.equal(await ctx.sfworkSessionAccess.list({},new AbortController().signal),value);
+ assert.equal(await ctx.sfworkSessionAccess.inspect('legacy-personal'),history);
  }finally{if(ctx)await ctx.fiber.dispose();await rm(root,{recursive:true,force:true})}
 });
 
 
 test('fixed-member Session inspection binds a native empty Session and rejects foreign, missing and revoked reads', async () => {
- for (const fixedIdentityId of ['workdsh-enterprise-process', 'workdsh-enterprise-desktop']) {
-  const root = await mkdtemp(join(tmpdir(), 'workdsh-native-session-read-'));
+ for (const fixedIdentityId of ['sfwork-enterprise-process', 'sfwork-enterprise-desktop']) {
+  const root = await mkdtemp(join(tmpdir(), 'sfwork-native-session-read-'));
   const selected = new Map(); const inspected = []; let ctx; let active = true;
   try {
     ctx = await boot(root, selected, { identityKind: 'team', autoBindPersonalSessions: false });
-    ctx.workdshIdentity.id = fixedIdentityId;
-    const resolve = ctx.workdshIdentity.resolve.bind(ctx.workdshIdentity);
-    ctx.workdshIdentity.resolve = async (...args) => { if (!active) throw Error('member revoked'); return resolve(...args); };
-    await ctx.workdshAccess.bindSession({ principalId: 'member-a', organizationId: 'personal-owner', requestId: 'foreign', resolvedBy: 'test' }, { sessionId: 'foreign' });
+    ctx.sfworkIdentity.id = fixedIdentityId;
+    const resolve = ctx.sfworkIdentity.resolve.bind(ctx.sfworkIdentity);
+    ctx.sfworkIdentity.resolve = async (...args) => { if (!active) throw Error('member revoked'); return resolve(...args); };
+    await ctx.sfworkAccess.bindSession({ principalId: 'member-a', organizationId: 'personal-owner', requestId: 'foreign', resolvedBy: 'test' }, { sessionId: 'foreign' });
     ctx.provide('sessionController', { async inspect(sessionId) {
       inspected.push(sessionId);
       if (sessionId === 'missing') throw new ApiSessionNotFound('missing');
@@ -335,34 +335,34 @@ test('fixed-member Session inspection binds a native empty Session and rejects f
       return { meta: { id: sessionId }, events: [] };
     } });
     await ctx.plugin(SessionAccessBridge, { autoBindFixedMemberSessions: true });
-    assert.equal((await ctx.workdshSessionAccess.inspect('new-empty')).events.length, 0);
-    assert.equal(ctx.workdshAccess.sessionOwner('new-empty').ownerPrincipalId, 'owner-a');
-    await assert.rejects(ctx.workdshSessionAccess.inspect('foreign'), ApiSessionNotFound);
+    assert.equal((await ctx.sfworkSessionAccess.inspect('new-empty')).events.length, 0);
+    assert.equal(ctx.sfworkAccess.sessionOwner('new-empty').ownerPrincipalId, 'owner-a');
+    await assert.rejects(ctx.sfworkSessionAccess.inspect('foreign'), ApiSessionNotFound);
     assert.deepEqual(inspected, ['new-empty'], 'foreign ownership is refused before loading history');
-    await assert.rejects(ctx.workdshSessionAccess.inspect('missing'), ApiSessionNotFound);
-    assert.equal(ctx.workdshAccess.sessionOwner('missing'), undefined);
+    await assert.rejects(ctx.sfworkSessionAccess.inspect('missing'), ApiSessionNotFound);
+    assert.equal(ctx.sfworkAccess.sessionOwner('missing'), undefined);
     selected.set('wrong-member', ['member-a', 'personal-owner']);
-    await assert.rejects(ctx.workdshSessionAccess.inspect('wrong-member'), ApiSessionNotFound);
+    await assert.rejects(ctx.sfworkSessionAccess.inspect('wrong-member'), ApiSessionNotFound);
     assert.ok(!inspected.includes('wrong-member'));
-    await assert.rejects(ctx.workdshSessionAccess.inspect('changed-during-read'), ApiSessionNotFound);
-    assert.equal(ctx.workdshAccess.sessionOwner('changed-during-read'), undefined);
-    await assert.rejects(ctx.workdshSessionAccess.inspect('revoked-during-read'), /member revoked/);
-    assert.equal(ctx.workdshAccess.sessionOwner('revoked-during-read'), undefined);
-    await assert.rejects(ctx.workdshSessionAccess.inspect('new-empty'), /member revoked/);
+    await assert.rejects(ctx.sfworkSessionAccess.inspect('changed-during-read'), ApiSessionNotFound);
+    assert.equal(ctx.sfworkAccess.sessionOwner('changed-during-read'), undefined);
+    await assert.rejects(ctx.sfworkSessionAccess.inspect('revoked-during-read'), /member revoked/);
+    assert.equal(ctx.sfworkAccess.sessionOwner('revoked-during-read'), undefined);
+    await assert.rejects(ctx.sfworkSessionAccess.inspect('new-empty'), /member revoked/);
   } finally { if (ctx) await ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }); }
  }
 });
 
 test('native Session adoption requires both an explicit switch and a trusted fixed-member identity provider', async () => {
   for (const [processIdentity, enabled] of [[true, false], [false, true]]) {
-    const root = await mkdtemp(join(tmpdir(), 'workdsh-session-bind-opt-in-')); let ctx; let reads = 0;
+    const root = await mkdtemp(join(tmpdir(), 'sfwork-session-bind-opt-in-')); let ctx; let reads = 0;
     try {
       ctx = await boot(root, new Map(), { identityKind: 'team', autoBindPersonalSessions: false });
-      if (processIdentity) ctx.workdshIdentity.id = 'workdsh-enterprise-process';
+      if (processIdentity) ctx.sfworkIdentity.id = 'sfwork-enterprise-process';
       ctx.provide('sessionController', { async inspect() { reads++; return { events: [] }; } });
       await ctx.plugin(SessionAccessBridge, { autoBindFixedMemberSessions: enabled });
-      await assert.rejects(ctx.workdshSessionAccess.inspect('unbound'), ApiSessionNotFound);
-      assert.equal(reads, 0); assert.equal(ctx.workdshAccess.sessionOwner('unbound'), undefined);
+      await assert.rejects(ctx.sfworkSessionAccess.inspect('unbound'), ApiSessionNotFound);
+      assert.equal(reads, 0); assert.equal(ctx.sfworkAccess.sessionOwner('unbound'), undefined);
     } finally { if (ctx) await ctx.fiber.dispose(); await rm(root, { recursive: true, force: true }); }
   }
 });

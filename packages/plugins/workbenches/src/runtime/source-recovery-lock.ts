@@ -4,7 +4,7 @@ import {dirname,basename,join} from 'node:path';
 export async function withSourceRecoveryLock<T>(source:string,authorize:()=>void,operation:()=>Promise<T>,signal?:AbortSignal):Promise<T>{
  const check=()=>{signal?.throwIfAborted();authorize();signal?.throwIfAborted();};check();
  if(await realpath(source)!==source)throw Error('workbench/source-directory-outside');check();
- const lock=join(dirname(source),'.'+basename(source)+'.workdsh-recovery-lock');
+ const lock=join(dirname(source),'.'+basename(source)+'.sfwork-recovery-lock');
  try{await mkdir(lock,{mode:0o700});}catch(cause){
   if(cause&&typeof cause==='object'&&'code' in cause&&cause.code==='EEXIST')throw Error('workbench/source-recovery-busy');
   throw cause;

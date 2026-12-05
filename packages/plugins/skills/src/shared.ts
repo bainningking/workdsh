@@ -1,1 +1,1 @@
-export type * from 'workdsh-contracts/skills';
+export type * from 'sfwork-contracts/skills';

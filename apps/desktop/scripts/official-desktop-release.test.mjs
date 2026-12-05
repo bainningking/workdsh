@@ -8,7 +8,7 @@ import { copyOfficialRuntime, isOfficialReleaseCacheValid, verifyArtifact, lock 
 import {OFFICIAL_PROVENANCE_FILE,createOfficialRuntimeProvenance,officialDesktopArtifact,writeOfficialRuntimeProvenance,verifyOfficialRuntimeProvenance} from './official-runtime-provenance.mjs'
 
 test('both runtime copies preserve relative executable links after their sources are removed', { skip: process.platform === 'win32' }, () => {
-  const directory = mkdtempSync(join(tmpdir(), 'workdsh runtime links '))
+  const directory = mkdtempSync(join(tmpdir(), 'sfwork runtime links '))
   try {
     const source = join(directory, 'extracted'), cache = join(directory, 'cache'), prepared = join(directory, 'prepared')
     const bin = join('dependencies', 'python', 'bin')
@@ -28,7 +28,7 @@ test('both runtime copies preserve relative executable links after their sources
 })
 
 test('cache reuse rejects the previous copy format and missing executable targets', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'workdsh-runtime-cache-'))
+  const directory = mkdtempSync(join(tmpdir(), 'sfwork-runtime-cache-'))
   try {
     const target = 'mac-arm64', runtime = join(directory, 'runtime/primary-runtime')
     const write = (path, value = 'fixture') => { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, value) }
@@ -51,7 +51,7 @@ test('cache reuse rejects the previous copy format and missing executable target
   } finally { rmSync(directory, { recursive: true, force: true }) }
 })
 test('official binary archives require both the locked size and content digest', async () => {
-  const directory = mkdtempSync(join(tmpdir(), 'workdsh-release-hash-'))
+  const directory = mkdtempSync(join(tmpdir(), 'sfwork-release-hash-'))
   try {
     const file = join(directory, 'release.zip'), bytes = Buffer.from('official candidate')
     writeFileSync(file, bytes)
@@ -74,7 +74,7 @@ test('every supported target has an immutable official URL and a full digest', (
 })
 
 test('Intel tools retain their exact official archive version while npm Host/Client provenance follows the lock',()=>{
-  const directory=mkdtempSync(join(tmpdir(),'workdsh-intel-source-'))
+  const directory=mkdtempSync(join(tmpdir(),'sfwork-intel-source-'))
   try{
     const target='mac-x64',artifact=officialDesktopArtifact(target)
     assert.equal(lock.version,'0.2.2-rc.1');assert.equal(artifact.version,'0.2.1-rc.4')

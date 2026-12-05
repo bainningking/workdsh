@@ -7,11 +7,11 @@
   "replacements": [
     [
       "return renderSlot(\"main.conversation\", {});",
-      "const conversation = renderSlot(\"main.conversation\", {});\n\t\t\treturn renderSlot(\"workdsh.workbench.frame\", { conversation }, { fallback: conversation });"
+      "const conversation = renderSlot(\"main.conversation\", {});\n\t\t\treturn renderSlot(\"sfwork.workbench.frame\", { conversation }, { fallback: conversation });"
     ],
     [
       "children: { \"main.conversation\": {\n\t\t\t\t\t\tkind: \"single\",\n\t\t\t\t\t\tscope: \"session-maybe\"\n\t\t\t\t\t} }",
-      "children: { \"main.conversation\": { kind: \"single\", scope: \"session-maybe\" }, \"workdsh.workbench.frame\": { kind: \"single\", scope: \"root\" } }"
+      "children: { \"main.conversation\": { kind: \"single\", scope: \"session-maybe\" }, \"sfwork.workbench.frame\": { kind: \"single\", scope: \"root\" } }"
     ]
   ]
 }

@@ -12,7 +12,7 @@ export function cachedPackageManager(home: string, pnpm: string): string {
   const fixedManager = Number(manifest.version.split('.')[0]) >= 11
     ? ['--pm-on-fail=ignore', '--config.verify-deps-before-run=false']
     : ['--config.manage-package-manager-versions=false', '--config.package-manager-strict=false']
-  const runner = join(home, '.workdsh-package-manager.mjs')
+  const runner = join(home, '.sfwork-package-manager.mjs')
   writeFileSync(runner, String.raw`import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';

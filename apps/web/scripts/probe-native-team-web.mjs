@@ -14,7 +14,7 @@ const rootManifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8
 const dshVersion = rootManifest.pnpm.overrides['@deepseek-ai/dsh-base'];
 const realModel = process.argv.includes('--real-model');
 const artifacts = join(root, '.artifacts/dsh-0.1.6-upgrade/native-team-web');
-const home = await realpath(await mkdtemp(join(tmpdir(), 'workdsh-native-team-web-')));
+const home = await realpath(await mkdtemp(join(tmpdir(), 'sfwork-native-team-web-')));
 const cwd = join(home, 'workspace'), workspaceId = randomUUID();
 await mkdir(artifacts, { recursive: true }); await mkdir(cwd); await mkdir(join(home, 'storages'));
 for (const name of ['analyst', 'reviewer']) {
@@ -32,7 +32,7 @@ let credential = '';
 const report = {
   scope: 'expert-team-resilience',
   environment: {
-    host: 'production packaged WorkDSH profile',
+    host: 'production packaged SFWork profile',
     team: 'official DeepSeek Harness Agent Teams service, tools and Web client',
     browser: 'Playwright Chromium',
     modelIo: realModel ? 'deterministic fault adapter plus explicit DeepSeek real-model handoff' : 'deterministic local adapter',
@@ -77,7 +77,7 @@ try {
     await writeFile(join(home, '.credentials.yaml'), stringify({ version: 1, records: {}, refs: { DEEPSEEK_API_KEY: credential } }), { mode: 0o600 });
   }
   const tarballs = [];
-  // Verify the native Team panel. WorkDSH's legacy activity strip is disabled
+  // Verify the native Team panel. SFWork's legacy activity strip is disabled
   // in DSH 0.1.7, whose native conversation owns work-process presentation.
   for (const directory of ['../../packages/providers/identity-local', '../../packages/plugins/audit', '../../packages/plugins/access', '../../packages/plugins/skills', '../../packages/plugins/experts', '../../packages/bundle', '../../packages/plugins/activity']) {
     const manifest = JSON.parse(await readFile(join(root, directory, 'package.json'), 'utf8'));
@@ -85,11 +85,11 @@ try {
     tarballs.push(join(artifacts, `${manifest.name}-${manifest.version}.tgz`));
   }
   const fixture = join(home, 'fixture'); await mkdir(fixture);
-  await writeFile(join(fixture, 'package.json'), JSON.stringify({ name: 'workdsh-native-team-probe', version: '0.0.0', type: 'module', exports: { '.': './index.mjs', './client': './client.js' }, peerDependencies: { '@deepseek-ai/dsh-llm': dshVersion }, dsh: { bundle: { patch: './patch.yml' }, client: { platform: 'web', inject: ['@deepseek-ai/dsh-api-session-controller', '@deepseek-ai/dsh-client-ui-workspace'] } } }));
+  await writeFile(join(fixture, 'package.json'), JSON.stringify({ name: 'sfwork-native-team-probe', version: '0.0.0', type: 'module', exports: { '.': './index.mjs', './client': './client.js' }, peerDependencies: { '@deepseek-ai/dsh-llm': dshVersion }, dsh: { bundle: { patch: './patch.yml' }, client: { platform: 'web', inject: ['@deepseek-ai/dsh-api-session-controller', '@deepseek-ai/dsh-client-ui-workspace'] } } }));
   await copyFile(join(root, 'tests/fixtures/native-team-web/index.mjs'), join(fixture, 'index.mjs'));
-  await writeFile(join(fixture, 'patch.yml'), '- insert:\n    - id: native-team-probe\n      name: workdsh-native-team-probe\n');
-  await writeFile(join(fixture, 'client.js'), `window.__ModuleLoader__.load({id:'workdsh-native-team-probe',factory:function(){return {inject:['sessions','uiWorkspace'],apply:function(ctx){ctx.effect(function(){window.nativeTeamProbe={open:async function(id){await ctx.sessions.refresh();ctx.uiWorkspace.openSession(id)}};return function(){delete window.nativeTeamProbe}})}}}});`);
-  await command(pnpm, ['pack', '--pack-destination', artifacts], fixture); tarballs.push(join(artifacts, 'workdsh-native-team-probe-0.0.0.tgz'));
+  await writeFile(join(fixture, 'patch.yml'), '- insert:\n    - id: native-team-probe\n      name: sfwork-native-team-probe\n');
+  await writeFile(join(fixture, 'client.js'), `window.__ModuleLoader__.load({id:'sfwork-native-team-probe',factory:function(){return {inject:['sessions','uiWorkspace'],apply:function(ctx){ctx.effect(function(){window.nativeTeamProbe={open:async function(id){await ctx.sessions.refresh();ctx.uiWorkspace.openSession(id)}};return function(){delete window.nativeTeamProbe}})}}}});`);
+  await command(pnpm, ['pack', '--pack-destination', artifacts], fixture); tarballs.push(join(artifacts, 'sfwork-native-team-probe-0.0.0.tgz'));
   await command(dsh, ['--profile', 'native-team', '--from-default-profile', 'web', '--dump-config']);
   await command(dsh, ['plugin', '--profile', 'native-team', 'add', `@deepseek-ai/dsh-base@${dshVersion}`, `@deepseek-ai/dsh-web-app@${dshVersion}`, ...tarballs, '--prefer-offline']);
   const profilePatch = join(home, 'profiles/native-team/cordis.patch.yml');

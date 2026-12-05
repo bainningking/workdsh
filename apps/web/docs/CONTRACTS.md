@@ -1,6 +1,6 @@
 # 公开领域与执行契约
 
-本文件约束 WorkDSH 自有服务及其官方适配。实际 TypeScript 定义由 `packages/contracts` 与各包的公开入口拥有；未来草案不能当成官方 API。模块来源见 [ARCHITECTURE](ARCHITECTURE.md)，验收见 [ACCEPTANCE](ACCEPTANCE.md)。
+本文件约束 SFWork 自有服务及其官方适配。实际 TypeScript 定义由 `packages/contracts` 与各包的公开入口拥有；未来草案不能当成官方 API。模块来源见 [ARCHITECTURE](ARCHITECTURE.md)，验收见 [ACCEPTANCE](ACCEPTANCE.md)。
 
 ## 身份、资源与授权
 
@@ -28,7 +28,7 @@ CredentialBinding 只表达凭据引用、连接实例、目标指纹与外部�
 
 专家、应用或项目提供默认值，用户明确选择优先；组织限制始终单独约束。任务建立时固定专家/技能修订、preset 指纹、模型、项目、资产和连接账号。恢复、fork、交接及每个子任务重新解析身份、资源与执行授权，不能回退最新修订或其他连接账号。
 
-WorkDSH 通过官方 preset、Session Controller、Agent 与 Team 公开接口执行，不另建 Agent loop。PromptReceipt 只表示持久入队；结果以原生 sessionId、durable cursor、turn/step 与工具结算读取。中断请求、mailbox 接受或 provider 移除不表示已停止，部分/未知结果不能宣称完整交付。
+SFWork 通过官方 preset、Session Controller、Agent 与 Team 公开接口执行，不另建 Agent loop。PromptReceipt 只表示持久入队；结果以原生 sessionId、durable cursor、turn/step 与工具结算读取。中断请求、mailbox 接受或 provider 移除不表示已停止，部分/未知结果不能宣称完整交付。
 
 原生 Session 拥有消息、工具、步骤、运行审批与子 Agent 事实；业务待办、资产修订、组织授权和自动化由各领域拥有。原生工具或 Team 完成不能直接完成项目待办，成果须经过资料服务校验并返回修订引用。持久化读取、导出或交接前按官方机制 flush。
 
@@ -56,7 +56,7 @@ Agent 工具定义严格 schema、规范 JSON、模型内容和独立 UI present
 
 工作台保留业务记录、筛选、分析与报告位置；原生 Session 拥有对话、输入、轨迹和授权，原生文件面板拥有文件标签、查看器和关闭行为。业务插件只提交资源引用和会话绑定，不复制对话框、Office 查看器或原生面板状态机。
 
-当前锁定的 DSH `0.2.1-rc.2` 没有公开的工作台外框插槽。经用户明确授权，Web 预览与 Desktop 共用严格版本和 SHA-256 校验的两处外框适配：在原有 `ConversationPanel` 外增加 `workdsh.workbench.frame`，传入完整原生 `main.conversation` 树；无工作台注册时回退原生界面。未知版本或文件内容拒绝应用，脚本支持恢复原始字节。此例外不扩展到其他官方文件；Desktop 发布仍须核对实际安装包 Resources 并完成运行时与界面验收。
+当前锁定的 DSH `0.2.1-rc.2` 没有公开的工作台外框插槽。经用户明确授权，Web 预览与 Desktop 共用严格版本和 SHA-256 校验的两处外框适配：在原有 `ConversationPanel` 外增加 `sfwork.workbench.frame`，传入完整原生 `main.conversation` 树；无工作台注册时回退原生界面。未知版本或文件内容拒绝应用，脚本支持恢复原始字节。此例外不扩展到其他官方文件；Desktop 发布仍须核对实际安装包 Resources 并完成运行时与界面验收。
 
 工作台仅拥有业务布局及其创建的 Portal 容器。完整原生会话保留标题、对话、轨迹、输入框和授权控件；原生文件由 `uiWorkspace.openSession`、`sidebarRight.openResource` 打开。主区维持 Conversation 的真实选择，使原生右侧工作空间继续归属于同一个 Session。工作台导航入口由自有适配器转入外框，不复制原生组件、不移动原生 DOM、不引入第二个运行时。收起对话只改变可见性；文件开启及关闭保留业务页实例与原生会话实例。
 
@@ -68,6 +68,6 @@ content_export 授权读取已保存修订，baseRevision 不匹配返回冲突�
 
 ## 共享表格解析
 
-`workdsh-tabular` 拥有 CSV 解码/分隔符/引号解析及 CSV/XLSX 检索文本提取；无编辑界面、Cordis 插件入口或会话执行。Library 构建时携带纯解析模块，Office 预览复用公开 `/csv`；现有 Office `/tabular` 导出委托共享实现。消费者按实际构建闭包保留许可证及第三方运行依赖，不能将复用纯组件变成默认激活可选 Office。
+`sfwork-tabular` 拥有 CSV 解码/分隔符/引号解析及 CSV/XLSX 检索文本提取；无编辑界面、Cordis 插件入口或会话执行。Library 构建时携带纯解析模块，Office 预览复用公开 `/csv`；现有 Office `/tabular` 导出委托共享实现。消费者按实际构建闭包保留许可证及第三方运行依赖，不能将复用纯组件变成默认激活可选 Office。
 
 解析明确返回前缀截断提示；检索/预览限额不表示完整统计数据已读取。公式仅读取缓存，不重新计算；修改/回存和原件版本由领域服务及宿主授权能力处理，解析组件不写文件或作出业务判断。

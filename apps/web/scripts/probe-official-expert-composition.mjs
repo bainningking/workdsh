@@ -1,4 +1,4 @@
-// U16-V1: official Team + per-Agent composition, without WorkDSH ExpertsManager.
+// U16-V1: official Team + per-Agent composition, without SFWork ExpertsManager.
 // Deterministic model I/O; real Loader, AgentLoop, tools, skills and persistence.
 // First run: node scripts/probe-official-expert-composition.mjs --prepare
 // Cached: node scripts/probe-official-expert-composition.mjs
@@ -216,7 +216,7 @@ try {
     const defaults = await Promise.all(['writer', 'reviewer'].map(name => ctx.agentTeams.spawnTeammate(plain, { name, description: name, prompt: blocks(`Act as ${name}. Finish this fixture.`), context: 'fresh', provider: 'spawn', signal })));
     for (const result of defaults) await settled(result.member.id);
     assert.equal(new Set(defaults.map(result => result.member.id)).size, 2);
-    pass('default-official-team-runs-without-workdsh-binding', { children: defaults.map(result => result.member.id) });
+    pass('default-official-team-runs-without-sfwork-binding', { children: defaults.map(result => result.member.id) });
     await plain.whenIdle();
     const plainFork = await ctx.agentTeams.spawnTeammate(plain, { name: 'plain-fork', description: 'No custom role composition', prompt: blocks('Finish this fixture.'), context: 'fork', provider: 'fork', signal });
     await settled(plainFork.member.id);

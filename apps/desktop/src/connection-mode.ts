@@ -21,7 +21,7 @@ export function enterpriseConnection(value: string): DesktopConnection & { mode:
 export function connectionPartition(connection: DesktopConnection): string | undefined {
   if (connection.mode === 'personal') return undefined
   const origin = enterpriseConnection(connection.portalOrigin).portalOrigin
-  return `workdsh-enterprise-${enterpriseNamespace(origin, connection.organizationId ?? '', connection.principalId ?? '')}`
+  return `sfwork-enterprise-${enterpriseNamespace(origin, connection.organizationId ?? '', connection.principalId ?? '')}`
 }
 
 export function enterpriseNamespace(origin: string, organizationId: string, principalId: string): string {

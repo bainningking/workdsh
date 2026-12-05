@@ -1,6 +1,6 @@
-import { extractTabularText } from 'workdsh-tabular';
+import { extractTabularText } from 'sfwork-tabular';
 import JSZip from 'jszip';
-import type { LibraryAssetKind } from 'workdsh-contracts/library';
+import type { LibraryAssetKind } from 'sfwork-contracts/library';
 
 export interface ConversionResult {
   readonly markdown: string;

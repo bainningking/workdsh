@@ -20,7 +20,7 @@ await mkdir(runtimeOutput, { recursive: true });
 
 const pageServer = createServer((_request, response) => {
   response.setHeader('content-type', 'text/html; charset=utf-8');
-  response.end('<title>WorkDSH Browser Probe</title><main><h1>Browser Use Ready</h1><button>Verify</button></main>');
+  response.end('<title>SFWork Browser Probe</title><main><h1>Browser Use Ready</h1><button>Verify</button></main>');
 });
 pageServer.listen(0, '127.0.0.1');
 await once(pageServer, 'listening');
@@ -73,7 +73,7 @@ try {
   const initialized = await request('initialize', {
     protocolVersion: '2025-06-18',
     capabilities: {},
-    clientInfo: { name: 'workdsh-browser-use-probe', version: '1.0.0' },
+    clientInfo: { name: 'sfwork-browser-use-probe', version: '1.0.0' },
   });
   if (initialized.error) throw new Error(JSON.stringify(initialized.error));
   child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })}\n`);

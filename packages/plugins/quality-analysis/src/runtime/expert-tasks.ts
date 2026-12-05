@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import type {Context} from '@deepseek-ai/cordis';
-import type {ExpertsService,IdentityService} from 'workdsh-contracts';
+import type {ExpertsService,IdentityService} from 'sfwork-contracts';
 import type {QualityAnalysisRunService} from './run-service.js';
 import {verifyQualityExpertAssociation} from './expert-association.js';
 import {createQualityAnalysisInstruction} from '../client/analysis-instruction.js';
@@ -10,8 +10,8 @@ type Source={recordId:string;runId:string;contentHash:string};
  * selection, publishing, credential access or automatic prompt submission. */
 export function createQualityExpertTasks(ctx:Context,service:QualityAnalysisRunService){
  async function authority(signal?:AbortSignal){
-  const identity=ctx.get('workdshIdentity') as IdentityService|undefined;
-  const experts=ctx.get('workdshExperts') as ExpertsService|undefined;
+  const identity=ctx.get('sfworkIdentity') as IdentityService|undefined;
+  const experts=ctx.get('sfworkExperts') as ExpertsService|undefined;
   if(!identity||!experts)throw Error('quality/service/expert-unavailable');
   const actor=await identity.resolve(undefined,signal);
   const check=()=>{signal?.throwIfAborted();ctx.fiber.assertActive();const profile=identity.profile();

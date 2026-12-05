@@ -1,7 +1,7 @@
-import { controlsCss, modalCss } from 'workdsh-ui';
+import { controlsCss, modalCss } from 'sfwork-ui';
 
 export const projectsCss = `${modalCss}
-@layer workdsh-business {
+@layer sfwork-business {
 
 
 

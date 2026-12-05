@@ -1,4 +1,4 @@
-# WorkDSH Desktop 3.0.0-alpha.4
+# SFWork Desktop 3.0.0-alpha.4
 
 升级至官方 DeepSeek Harness **0.2.1-rc.5**。Desktop 与 Web 共用相同版本的 Host、Client 与 SDK，保留完整原生对话，以及工作台与 AI 对话并排布局。
 
@@ -18,9 +18,9 @@
 
 ## 下载与升级
 
-- Windows x64：`WorkDSH-3.0.0-alpha.4-x64-Setup.exe`。
-- macOS Apple Silicon：`WorkDSH-3.0.0-alpha.4-arm64.dmg`。
-- macOS Intel：`WorkDSH-3.0.0-alpha.4-x64.dmg`。
+- Windows x64：`SFWork-3.0.0-alpha.4-x64-Setup.exe`。
+- macOS Apple Silicon：`SFWork-3.0.0-alpha.4-arm64.dmg`。
+- macOS Intel：`SFWork-3.0.0-alpha.4-x64.dmg`。
 - 企业连接插件独立提供 TGZ 和 ZIP，基础包不预装企业账号与协作。
 - 下载文件带平台前缀，可依据 `SHA256SUMS` 校验。本次 macOS DMG 未签名。
 
@@ -28,4 +28,4 @@
 
 当前仍为 Alpha。升级前请备份本地配置与数据。现有第三方插件和自行生成的工作台可能需要适配新底座；不自动豁免版本兼容检查。
 
-开源地址：[github.com/techflag/workdsh](https://github.com/techflag/workdsh)
+开源地址：[github.com/techflag/sfwork](https://github.com/techflag/sfwork)

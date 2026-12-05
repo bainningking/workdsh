@@ -10,7 +10,7 @@ const homes: string[] = []
 const integrationTimeout = process.platform === 'win32' ? 20_000 : 5_000
 afterEach(() => { vi.restoreAllMocks(); for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true }) })
 function fixture(source: string) {
-  const home = mkdtempSync(join(tmpdir(), 'workdsh-cli-diagnostic-')); homes.push(home)
+  const home = mkdtempSync(join(tmpdir(), 'sfwork-cli-diagnostic-')); homes.push(home)
   const launcher = join(home, 'cli.mjs'); writeFileSync(launcher, source)
   return { executable: process.execPath, launcher, args: [], home, env: {},
     logDirectory: join(home, 'logs'), cancelled: () => false, onProcess: () => {} }

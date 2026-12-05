@@ -6,7 +6,7 @@ const require = createRequire(new URL('../package.json', import.meta.url));
 const { build } = require('esbuild');
 const result = await build({ entryPoints: [fileURLToPath(new URL('../src/tool-activity.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false });
 const { browserToolActivity } = await import(`data:text/javascript;base64,${Buffer.from(result.outputFiles[0].text).toString('base64')}`);
-const tool = (name, args) => browserToolActivity(`mcp__workdsh-playwright__${name}`, args);
+const tool = (name, args) => browserToolActivity(`mcp__sfwork-playwright__${name}`, args);
 test('cleanup and read-only browser diagnostics never announce page use', () => {
   assert.equal(tool('browser_close'), 'closed');
   assert.equal(tool('browser_tabs', { action: 'close' }), 'closed');

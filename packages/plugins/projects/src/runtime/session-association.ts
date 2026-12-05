@@ -2,9 +2,9 @@ import type { Context } from '@deepseek-ai/cordis';
 import type {} from '@deepseek-ai/dsh-api-session-controller';
 import type {} from '@deepseek-ai/dsh-session-persistence';
 import type { SessionPersistence } from '@deepseek-ai/dsh-session-persistence';
-import { assertActorContext } from 'workdsh-contracts';
-import type { ActorContext, IdentityService, RuntimeBindingService, SessionOwnerBinding } from 'workdsh-contracts';
-import type { ProjectTaskLink } from 'workdsh-contracts/projects';
+import { assertActorContext } from 'sfwork-contracts';
+import type { ActorContext, IdentityService, RuntimeBindingService, SessionOwnerBinding } from 'sfwork-contracts';
+import type { ProjectTaskLink } from 'sfwork-contracts/projects';
 
 const ownedBy = (owner: SessionOwnerBinding, actor: ActorContext): boolean =>
   owner.organizationId === actor.organizationId && owner.ownerPrincipalId === actor.principalId;
@@ -13,10 +13,10 @@ const ownedBy = (owner: SessionOwnerBinding, actor: ActorContext): boolean =>
 export async function assertSessionAssociationAccess(ctx: Context, actor: ActorContext, sessionId: string, signal?: AbortSignal): Promise<void> {
   signal?.throwIfAborted();
   assertActorContext(actor);
-  const access = ctx.get('workdshAccess') as RuntimeBindingService | undefined;
-  const identity = ctx.get('workdshIdentity') as IdentityService | undefined;
+  const access = ctx.get('sfworkAccess') as RuntimeBindingService | undefined;
+  const identity = ctx.get('sfworkIdentity') as IdentityService | undefined;
   const persistence = ctx.get('sessionPersistence') as SessionPersistence | undefined;
-  const protectedSessions = ctx.get('workdshSessionAccess') as { inspect(sessionId: string, signal?: AbortSignal): Promise<unknown> } | undefined;
+  const protectedSessions = ctx.get('sfworkSessionAccess') as { inspect(sessionId: string, signal?: AbortSignal): Promise<unknown> } | undefined;
   if (!access || !identity || !persistence) throw new Error('projects/session-authority-unavailable');
   const resolved = await identity.resolve({ sessionId }, signal);
   if (resolved.principalId !== actor.principalId || resolved.organizationId !== actor.organizationId

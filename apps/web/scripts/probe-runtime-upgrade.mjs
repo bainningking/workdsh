@@ -12,7 +12,7 @@ const source=fileURLToPath(new URL('../../../',import.meta.url));
 const target=process.argv[2];
 if(!/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(target??''))throw Error('Usage: node probe-runtime-upgrade.mjs <published-version>');
 if(target!=='0.2.1-rc.1')throw Error('Historical probe: only the reviewed rc.1 vendor baseline is supported; do not use it to validate rc.2 or later upgrades.');
-const root=await mkdtemp(join(tmpdir(),'workdsh-runtime-upgrade-'));
+const root=await mkdtemp(join(tmpdir(),'sfwork-runtime-upgrade-'));
 const web=join(root,'apps/web');await mkdir(web,{recursive:true});
 const ignored=new Set(['node_modules','.git','.artifacts','dist','coverage','.cache']);
 const filter=path=>!ignored.has(basename(path));
@@ -55,8 +55,8 @@ async function step(name,args){
 }
 if(!await step('install',['install','--ignore-scripts','--no-frozen-lockfile']))process.exit(1);
 // Build dependency declarations first; do not run the graphical preview or a paid model.
-await step('dependency-build',['--filter','workdsh-plugin-quality-analysis...','--filter','workdsh-plugin-skills...','build']);
-for(const name of ['workdsh-plugin-workbenches','workdsh-plugin-skills','workdsh-provider-identity-local','workdsh-plugin-quality-analysis']){
+await step('dependency-build',['--filter','sfwork-plugin-quality-analysis...','--filter','sfwork-plugin-skills...','build']);
+for(const name of ['sfwork-plugin-workbenches','sfwork-plugin-skills','sfwork-provider-identity-local','sfwork-plugin-quality-analysis']){
  await step(name+'-typecheck',['--filter',name,'typecheck']);
 }
 await step('workbenches-tests',['test:workbenches']);

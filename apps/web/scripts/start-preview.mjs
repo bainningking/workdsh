@@ -11,12 +11,12 @@ import { previewHome as resolvePreviewHome } from './preview-home.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const previewHome = resolvePreviewHome();
 const agentsHome = process.env.DSH_AGENTS_HOME ?? join(previewHome, 'agents');
-const port = process.env.WORKDSH_PREVIEW_PORT ?? '18989';
-// Default stays loopback; set WORKDSH_PREVIEW_HOST explicitly to expose the local preview.
-const host = process.env.WORKDSH_PREVIEW_HOST ?? '127.0.0.1';
+const port = process.env.SFWORK_PREVIEW_PORT ?? '18989';
+// Default stays loopback; set SFWORK_PREVIEW_HOST explicitly to expose the local preview.
+const host = process.env.SFWORK_PREVIEW_HOST ?? '127.0.0.1';
 // Preview currently needs a larger startup heap; this does not fix the underlying growth.
-const heapMb = process.env.WORKDSH_PREVIEW_HEAP_MB ?? '8192';
-if (!/^\d+$/.test(heapMb) || Number(heapMb) < 512) throw new Error('WORKDSH_PREVIEW_HEAP_MB must be an integer >= 512');
+const heapMb = process.env.SFWORK_PREVIEW_HEAP_MB ?? '8192';
+if (!/^\d+$/.test(heapMb) || Number(heapMb) < 512) throw new Error('SFWORK_PREVIEW_HEAP_MB must be an integer >= 512');
 const profile = resolve(previewHome, 'profiles/preview');
 const profileManifestPath = resolve(profile, 'package.json');
 if (existsSync(profileManifestPath)) {
@@ -24,7 +24,7 @@ if (existsSync(profileManifestPath)) {
   const normalizedManifest = withoutRedundantAgentTeamProfile(profileManifest);
   if (normalizedManifest) {
     writeFileSync(profileManifestPath, `${JSON.stringify(normalizedManifest, null, 2)}\n`);
-    console.log('Removed redundant standalone Agent Team profile; WorkDSH experts owns Team composition.');
+    console.log('Removed redundant standalone Agent Team profile; SFWork experts owns Team composition.');
   }
 }
 const dsh = resolve(profile, 'node_modules/@deepseek-ai/dsh/lib/bin.js');

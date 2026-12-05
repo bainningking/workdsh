@@ -19,7 +19,7 @@ export function nativePptPlugin(){return { name:'trial-static-labels-zh',setup(b
 }
 function NativeToolbar(p) {`);
  }
- // The WorkDSH result header owns save status; avoid a second native title bar.
+ // The SFWork result header owns save status; avoid a second native title bar.
  contents=contents.replace('function TitleBar(p) {','function TitleBar(p) { return null;');
  const labels={'+ Show':'+ 新建放映',Slides:'幻灯片',Font:'字体',Paragraph:'段落',Editing:'编辑',Drawing:'绘图',Elements:'元素',Properties:'属性',Comments:'批注','Show type':'放映方式',Presented:'演讲者放映','Loop continuously':'循环放映','Show narration':'播放旁白','Show animation':'播放动画','Frame slides':'幻灯片边框','Slides / page':'每页张数',Theme:'主题','Apply First Master':'应用首个母版','Apply All Masters':'应用全部母版','Override theme for this slide':'覆盖本页主题','Preset sizes...':'预设尺寸…',Widescreen:'宽屏',Orientation:'方向'};
  for(const [en,zh] of Object.entries(labels))contents=contents.replaceAll('children: '+JSON.stringify(en),'children: '+JSON.stringify(zh));

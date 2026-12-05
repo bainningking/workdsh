@@ -3,8 +3,8 @@ import { connectionEntryHtml, connectionLoadingHtml } from '../src/connection-en
 
 it('renders separate entry choices without permitting configured address HTML injection', () => {
   const html = connectionEntryHtml('\"><script>attack()</script>')
-  expect(html).toContain('workdsh://personal')
-  expect(html).toContain('workdsh://enterprise')
+  expect(html).toContain('sfwork://personal')
+  expect(html).toContain('sfwork://enterprise')
   expect(html).toContain('prefers-color-scheme:dark')
   expect(html).toContain("default-src 'none'")
   expect(html).not.toContain('<script>')
@@ -23,6 +23,6 @@ it('requires installing the enterprise account plugin before showing an active l
   const html = connectionEntryHtml('https://company.example', false, false)
   expect(html).toContain('请先安装企业账号插件')
   expect(html).toContain('type="button" disabled')
-  expect(html).toContain('workdsh://personal')
+  expect(html).toContain('sfwork://personal')
   expect(html).not.toContain('>企业登录</button>')
 })

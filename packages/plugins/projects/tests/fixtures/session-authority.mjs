@@ -7,13 +7,13 @@ export function provideSessionAuthority(ctx, actor, options = {}) {
   }]));
   const inspections = [];
   const membership = { organizationId: actor.organizationId, principalId: actor.principalId, state: 'active' };
-  ctx.provide('workdshIdentity', {
-    id: options.enterprise ? 'workdsh-enterprise-desktop' : 'workdsh-identity-local',
+  ctx.provide('sfworkIdentity', {
+    id: options.enterprise ? 'sfwork-enterprise-desktop' : 'sfwork-identity-local',
     resolve: async (_evidence, signal) => { signal?.throwIfAborted(); return actor; },
     profile: () => ({ principalId: actor.principalId, organization: { id: actor.organizationId, kind: options.enterprise ? 'team' : 'personal' }, membership, resolvedBy: actor.resolvedBy }),
     membership: (organizationId, principalId) => organizationId === actor.organizationId && principalId === actor.principalId ? membership : undefined,
   });
-  ctx.provide('workdshAccess', {
+  ctx.provide('sfworkAccess', {
     sessionOwner: sessionId => owners.get(sessionId),
     bindSession: async (current, { sessionId }, signal) => {
       signal?.throwIfAborted();

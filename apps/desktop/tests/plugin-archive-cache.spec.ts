@@ -16,7 +16,7 @@ function fakePnpm(home: string, version = '11.28.5'): string {
 }
 const fixedPnpm11 = ['--pm-on-fail=ignore', '--config.verify-deps-before-run=false']
 test('local archives are retained by content and pnpm records the managed path', () => {
-  const home = mkdtempSync(join(tmpdir(), 'workdsh-plugin-cache-')); homes.push(home)
+  const home = mkdtempSync(join(tmpdir(), 'sfwork-plugin-cache-')); homes.push(home)
   const fake = fakePnpm(home)
   const source = join(home, 'download with spaces.tgz'); writeFileSync(source, 'archive content')
   const runner = cachedPackageManager(home, fake)
@@ -32,7 +32,7 @@ test('local archives are retained by content and pnpm records the managed path',
   expect(() => execFileSync(process.execPath, [runner, 'add', source], { stdio: 'pipe' })).toThrow()
 })
 test('registry installs pass through and personal/member caches are separate', () => {
-  const home = mkdtempSync(join(tmpdir(), 'workdsh-plugin-cache-')); homes.push(home)
+  const home = mkdtempSync(join(tmpdir(), 'sfwork-plugin-cache-')); homes.push(home)
   const fake = fakePnpm(home)
   const member = join(home, 'member'); mkdirSync(member)
   const personalRunner = cachedPackageManager(home, fake), memberRunner = cachedPackageManager(member, fake)
@@ -41,7 +41,7 @@ test('registry installs pass through and personal/member caches are separate', (
 })
 
 test('uses the older pnpm policy only with an older bundled engine and rejects invalid metadata', () => {
-  const home = mkdtempSync(join(tmpdir(), 'workdsh-plugin-cache-')); homes.push(home)
+  const home = mkdtempSync(join(tmpdir(), 'sfwork-plugin-cache-')); homes.push(home)
   const fake = fakePnpm(home, '10.34.5'), runner = cachedPackageManager(home, fake)
   expect(JSON.parse(execFileSync(process.execPath, [runner, 'install'], { encoding: 'utf8' }))).toEqual(['--config.manage-package-manager-versions=false', '--config.package-manager-strict=false', 'install'])
   writeFileSync(join(home, 'engine', 'package.json'), JSON.stringify({ name: 'another-manager', version: '11.28.5' }))

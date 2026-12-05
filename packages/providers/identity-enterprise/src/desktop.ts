@@ -1,5 +1,5 @@
 import { Service, type Context } from '@deepseek-ai/cordis';
-import type { EnterpriseService, EnterpriseRequest, EnterpriseResourceStatus, IdentityResolutionContext, IdentityService } from 'workdsh-contracts';
+import type { EnterpriseService, EnterpriseRequest, EnterpriseResourceStatus, IdentityResolutionContext, IdentityService } from 'sfwork-contracts';
 import type {} from '@deepseek-ai/dsh-client-connection';
 import type {} from '@deepseek-ai/dsh-api-session-controller';
 import type { SessionId } from '@deepseek-ai/dsh-session';
@@ -10,13 +10,13 @@ import { DesktopBodySync, observeDesktopSessions } from './desktop-body-sync.js'
 import { DesktopResourceSync, parseSubmission } from './desktop-resources.js';
 export type { EnterpriseDesktopConfig } from './desktop-authority.js';
 
-declare module '@deepseek-ai/cordis' { interface Context { workdshIdentity: IdentityService; workdshEnterprise: EnterpriseService } }
+declare module '@deepseek-ai/cordis' { interface Context { sfworkIdentity: IdentityService; sfworkEnterprise: EnterpriseService } }
 type SessionAccess = { inspect(id: SessionId, signal?: AbortSignal): Promise<SessionInspection> };
 
 /** Explicit enterprise Desktop composition. It cannot authenticate as a personal identity. */
 export default class EnterpriseDesktopIdentity extends Service implements IdentityService {
   static inject = ['connection'];
-  readonly id = 'workdsh-enterprise-desktop';
+  readonly id = 'sfwork-enterprise-desktop';
   private identity?: EnterpriseMemberIdentity;
   private readonly authority: DesktopAuthority;
   private sync?: DesktopBodySync;
@@ -25,13 +25,13 @@ export default class EnterpriseDesktopIdentity extends Service implements Identi
   private resourceError = '资源分发组件尚未就绪。';
 
   constructor(ctx: Context, config: EnterpriseDesktopConfig) {
-    super(ctx, 'workdshIdentity');
+    super(ctx, 'sfworkIdentity');
     this.authority = new DesktopAuthority(Object.freeze({ ...config }));
     ctx.plugin(EnterpriseTransport, this);
 
-    ctx.effect(() => () => { this.identity?.revoke(); this.authority.close(); this.sync?.close(); this.resources?.close(); }, 'workdsh.enterprise-desktop.authority');
+    ctx.effect(() => () => { this.identity?.revoke(); this.authority.close(); this.sync?.close(); this.resources?.close(); }, 'sfwork.enterprise-desktop.authority');
     const register = (path: string, methods: Array<'GET' | 'POST'>, fetch: (request: Request) => Promise<Response>) => {
-      ctx.effect(() => ctx.connection.fetch.register({ path, methods, requestBody: 'buffered', fetch }), `workdsh.enterprise-desktop.${path}`);
+      ctx.effect(() => ctx.connection.fetch.register({ path, methods, requestBody: 'buffered', fetch }), `sfwork.enterprise-desktop.${path}`);
     };
     const denied = () => Response.json({ local: true, error: '企业认证未确认，请在 Desktop 重新登录。' }, { status: 401, headers: { 'cache-control': 'no-store' } });
     register('/api/auth/me', ['GET'], async request => {
@@ -47,7 +47,7 @@ export default class EnterpriseDesktopIdentity extends Service implements Identi
         return Response.json(value, { headers: { 'cache-control': 'no-store' } });
       } catch { this.identity?.revoke(); this.authority.close(); this.sync?.close(); return denied(); }
     });
-    register('/api/workdsh-enterprise-resources', ['GET', 'POST'], async request => {
+    register('/api/sfwork-enterprise-resources', ['GET', 'POST'], async request => {
       const unavailable = () => Response.json({ error: this.resourceError }, { status: 503, headers: { 'cache-control': 'no-store' } });
       try {
         await this.resolve(undefined, request.signal);
@@ -56,7 +56,7 @@ export default class EnterpriseDesktopIdentity extends Service implements Identi
         return Response.json(await this.resources.status(request.signal), { headers: { 'cache-control': 'no-store' } });
       } catch { return Response.json({ error: '资源同步未确认，请检查企业登录和网络。' }, { status: 502, headers: { 'cache-control': 'no-store' } }); }
     });
-    register('/api/workdsh-enterprise-resources/submission', ['POST'], async request => {
+    register('/api/sfwork-enterprise-resources/submission', ['POST'], async request => {
       try { await this.resolve(undefined, request.signal); }
       catch { return Response.json({ error: '企业认证未确认，请重新登录。' }, { status: 401, headers: { 'cache-control': 'no-store' } }); }
       let input: Record<string, unknown>;
@@ -72,7 +72,7 @@ export default class EnterpriseDesktopIdentity extends Service implements Identi
         return Response.json({ error: '提交未确认，请检查企业登录和网络。' }, { status: 502, headers: { 'cache-control': 'no-store' } });
       }
     });
-    register('/api/workdsh-enterprise-sync', ['GET', 'POST'], async request => {
+    register('/api/sfwork-enterprise-sync', ['GET', 'POST'], async request => {
       try {
         await this.resolve(undefined, request.signal);
         if (!this.sync) return Response.json({ error: this.syncError }, { status: 503, headers: { 'cache-control': 'no-store' } });
@@ -96,14 +96,14 @@ export default class EnterpriseDesktopIdentity extends Service implements Identi
       run();
       const timer = setInterval(run, 10 * 60_000);
       timer.unref();
-      this.ctx.effect(() => () => { clearInterval(timer); resources.close(); if (this.resources === resources) this.resources = undefined; }, 'workdsh.enterprise-desktop.resources-owner');
+      this.ctx.effect(() => () => { clearInterval(timer); resources.close(); if (this.resources === resources) this.resources = undefined; }, 'sfwork.enterprise-desktop.resources-owner');
     } catch { this.resourceError = '资源分发初始化失败；请检查企业认证及受保护的本机状态文件。'; }
-    this.ctx.inject(['sessionController', 'workdshSessionAccess'], async ready => {
+    this.ctx.inject(['sessionController', 'sfworkSessionAccess'], async ready => {
       try {
-        const access = (ready as Context & { workdshSessionAccess: SessionAccess }).workdshSessionAccess;
+        const access = (ready as Context & { sfworkSessionAccess: SessionAccess }).sfworkSessionAccess;
         const sync = await DesktopBodySync.create(this.authority, (id, signal) => access.inspect(id, signal));
         this.sync = sync; observeDesktopSessions(ready, sync);
-        ready.effect(() => () => { if (this.sync === sync) this.sync = undefined; }, 'workdsh.enterprise-desktop.sync-owner');
+        ready.effect(() => () => { if (this.sync === sync) this.sync = undefined; }, 'sfwork.enterprise-desktop.sync-owner');
       } catch { this.syncError = '正文同步初始化失败；请检查企业认证及受保护的本机同步文件。'; }
     });
   }
@@ -131,7 +131,7 @@ export default class EnterpriseDesktopIdentity extends Service implements Identi
 
 /** Public plugin dependency. Lifecycle is scoped to the installed enterprise identity. */
 class EnterpriseTransport extends Service implements EnterpriseService {
-  constructor(ctx: Context, private readonly owner: EnterpriseDesktopIdentity) { super(ctx, 'workdshEnterprise'); }
+  constructor(ctx: Context, private readonly owner: EnterpriseDesktopIdentity) { super(ctx, 'sfworkEnterprise'); }
   identity(signal?: AbortSignal) { return this.owner.enterpriseIdentity(signal); }
   request<T = unknown>(input: EnterpriseRequest): Promise<T> { return this.owner.enterpriseRequest<T>(input); }
   resources(signal?: AbortSignal): Promise<EnterpriseResourceStatus> { return this.owner.enterpriseResources(signal); }

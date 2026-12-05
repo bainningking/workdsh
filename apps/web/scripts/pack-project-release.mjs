@@ -59,14 +59,14 @@ for (const directory of packageDirectories) {
     filename,
     bytes: bytes.length,
     sha256: createHash('sha256').update(bytes).digest('hex'),
-    ...(manifest.workdsh?.workbench ? { workbenchId: manifest.workdsh.workbench.id } : {}),
+    ...(manifest.sfwork?.workbench ? { workbenchId: manifest.sfwork.workbench.id } : {}),
   });
 }
 
 packages.sort((left, right) => left.name.localeCompare(right.name));
 await writeFile(join(destination, 'SHA256SUMS'), packages.map(item => `${item.sha256}  ${item.filename}`).join('\n') + '\n');
 await writeFile(join(destination, 'release-manifest.json'), JSON.stringify({
-  project: 'WorkDSH',
+  project: 'SFWork',
   version: project.version,
   tag,
   channel: 'github-release',
@@ -78,8 +78,8 @@ await writeFile(join(destination, 'release-manifest.json'), JSON.stringify({
   runtimeOverrides: Object.fromEntries(Object.entries(project.pnpm.overrides).filter(([name]) => name.startsWith('@deepseek-ai/'))),
   packages,
   installation: {
-    defaultPackages: ['workdsh-provider-identity-local','workdsh-provider-browser-session','workdsh-plugin-audit','workdsh-plugin-access','workdsh-plugin-skills','workdsh-plugin-experts','workdsh-plugin-connectors','workdsh-plugin-library','workdsh-plugin-workbenches','workdsh-bundle'],
-    optionalPackages: ['workdsh-plugin-office','workdsh-plugin-projects','workdsh-plugin-activity','workdsh-plugin-quality-analysis'],
+    defaultPackages: ['sfwork-provider-identity-local','sfwork-provider-browser-session','sfwork-plugin-audit','sfwork-plugin-access','sfwork-plugin-skills','sfwork-plugin-experts','sfwork-plugin-connectors','sfwork-plugin-library','sfwork-plugin-workbenches','sfwork-bundle'],
+    optionalPackages: ['sfwork-plugin-office','sfwork-plugin-projects','sfwork-plugin-activity','sfwork-plugin-quality-analysis'],
     enterprisePackages: 'Separate artifacts; not included in this personal collection',
     preservesPreviouslyInstalledOptionalPackages: true,
   },
@@ -92,7 +92,7 @@ await writeFile(join(destination, 'release-manifest.json'), JSON.stringify({
     'packages are GitHub assets and are not published to the npm registry',
   ],
 }, null, 2) + '\n');
-await copyFile(join(root, 'scripts/install-project-release.mjs'), join(destination, 'install-workdsh.mjs'));
+await copyFile(join(root, 'scripts/install-project-release.mjs'), join(destination, 'install-sfwork.mjs'));
 await copyFile(join(root, 'scripts/retain-workbench-archives.mjs'), join(destination, 'retain-workbench-archives.mjs'));
 await copyFile(releaseNotes, join(destination, 'RELEASE-NOTES.md'));
 

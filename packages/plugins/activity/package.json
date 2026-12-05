@@ -1,5 +1,5 @@
 {
-  "name": "workdsh-plugin-activity",
+  "name": "sfwork-plugin-activity",
   "version": "0.1.0-alpha.6",
   "type": "module",
   "private": false,
@@ -29,7 +29,7 @@
     "locale/*.json"
   ],
   "scripts": {
-    "build": "node ../../../apps/web/node_modules/pnpm/bin/pnpm.cjs --dir ../../../apps/web --filter workdsh-contracts build && tsc -p tsconfig.json && node ../../../apps/web/scripts/build-activity.mjs",
+    "build": "node ../../../apps/web/node_modules/pnpm/bin/pnpm.cjs --dir ../../../apps/web --filter sfwork-contracts build && tsc -p tsconfig.json && node ../../../apps/web/scripts/build-activity.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "peerDependencies": {
@@ -50,7 +50,7 @@
     "@types/node": "22.19.0",
     "@types/react": "19.2.14",
     "react": "19.2.4",
-    "workdsh-contracts": "workspace:*",
+    "sfwork-contracts": "workspace:*",
     "@deepseek-ai/dsh-client-ui-session": "0.2.2-rc.1",
     "@deepseek-ai/dsh-client-ui-renderer": "0.2.2-rc.1",
     "@deepseek-ai/dsh-client-store": "0.2.2-rc.1"

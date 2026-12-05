@@ -8,11 +8,11 @@ import { join } from 'node:path';
 const webRequire = createRequire(new URL('../../../../apps/web/package.json', import.meta.url));
 const runtimeRequire = createRequire(new URL('../../projects/package.json', import.meta.url));
 const { build } = webRequire('esbuild');
-const built = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/requirements-store.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'workdsh-contracts': fileURLToPath(new URL('../../../contracts/src/index.ts', import.meta.url)) }, plugins: [{ name: 'official-runtime', setup(builder) { builder.onResolve({ filter: /^(?:@deepseek-ai\/dsh-storage-domain|zod)$/ }, args => ({ path: pathToFileURL(runtimeRequire.resolve(args.path)).href, external: true })); } }] });
+const built = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/requirements-store.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'sfwork-contracts': fileURLToPath(new URL('../../../contracts/src/index.ts', import.meta.url)) }, plugins: [{ name: 'official-runtime', setup(builder) { builder.onResolve({ filter: /^(?:@deepseek-ai\/dsh-storage-domain|zod)$/ }, args => ({ path: pathToFileURL(runtimeRequire.resolve(args.path)).href, external: true })); } }] });
 const { WorkbenchRequirementsStore } = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString('base64')}`);
-const serviceBuilt = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/requirements-service.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'workdsh-contracts': fileURLToPath(new URL('../../../contracts/src/index.ts', import.meta.url)) }, plugins: [{ name: 'official-runtime', setup(builder) { builder.onResolve({ filter: /^(?:@deepseek-ai\/dsh-storage-domain|zod)$/ }, args => ({ path: pathToFileURL(runtimeRequire.resolve(args.path)).href, external: true })); } }] });
+const serviceBuilt = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/requirements-service.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'sfwork-contracts': fileURLToPath(new URL('../../../contracts/src/index.ts', import.meta.url)) }, plugins: [{ name: 'official-runtime', setup(builder) { builder.onResolve({ filter: /^(?:@deepseek-ai\/dsh-storage-domain|zod)$/ }, args => ({ path: pathToFileURL(runtimeRequire.resolve(args.path)).href, external: true })); } }] });
 const { WorkbenchRequirementsService } = await import(`data:text/javascript;base64,${Buffer.from(serviceBuilt.outputFiles[0].text).toString('base64')}`);
-const hostBuilt = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/requirements-host.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'workdsh-contracts': fileURLToPath(new URL('../../../contracts/src/index.ts', import.meta.url)) }, plugins: [{ name: 'official-runtime', setup(builder) { builder.onResolve({ filter: /^(?:@deepseek-ai\/dsh-storage-domain|zod)$/ }, args => ({ path: pathToFileURL(runtimeRequire.resolve(args.path)).href, external: true })); } }] });
+const hostBuilt = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/requirements-host.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'sfwork-contracts': fileURLToPath(new URL('../../../contracts/src/index.ts', import.meta.url)) }, plugins: [{ name: 'official-runtime', setup(builder) { builder.onResolve({ filter: /^(?:@deepseek-ai\/dsh-storage-domain|zod)$/ }, args => ({ path: pathToFileURL(runtimeRequire.resolve(args.path)).href, external: true })); } }] });
 const { mountWorkbenchRequirementsHost } = await import(`data:text/javascript;base64,${Buffer.from(hostBuilt.outputFiles[0].text).toString('base64')}`);
 const load = async name => import(pathToFileURL(runtimeRequire.resolve(name)).href);
 const { Context } = await load('@deepseek-ai/cordis');
@@ -24,7 +24,7 @@ const draft = { title: '质量分析', scenario: '质量问题', users: '工程�
 async function boot(root) { const ctx = new Context(); await ctx.plugin(Storage); await ctx.plugin(JsonStorage, { root }); await ctx.plugin(StorageDomain, { backend: 'json' }); return ctx; }
 
 test('official storage restores requirement history and rejects concurrent stale revisions', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'workdsh-requirements-'));
+  const root = await mkdtemp(join(tmpdir(), 'sfwork-requirements-'));
   let ctx, store;
   try {
     ctx = await boot(root);
@@ -63,7 +63,7 @@ test('official storage restores requirement history and rejects concurrent stale
 
 
 test('Host service resolves identity, isolates account switches and rejects suspended membership', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'workdsh-requirements-service-'));
+  const root = await mkdtemp(join(tmpdir(), 'sfwork-requirements-service-'));
   const ctx = await boot(root);
   let selected = actor, active = true;
   const identity = {
@@ -89,10 +89,10 @@ test('Host service resolves identity, isolates account switches and rejects susp
 
 
 test('Cordis Host mount registers streaming RPC and disposes route and persistent service together', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'workdsh-requirements-host-'));
+  const root = await mkdtemp(join(tmpdir(), 'sfwork-requirements-host-'));
   const ctx = await boot(root);
   let route, service, plugin;
-  ctx.provide('workdshIdentity', { id: 'trusted-fixture', async resolve() { return actor; }, profile() { return { principalId: actor.principalId, organization: { id: actor.organizationId }, resolvedBy: actor.resolvedBy }; }, membership() { return { state: 'active' }; } });
+  ctx.provide('sfworkIdentity', { id: 'trusted-fixture', async resolve() { return actor; }, profile() { return { principalId: actor.principalId, organization: { id: actor.organizationId }, resolvedBy: actor.resolvedBy }; }, membership() { return { state: 'active' }; } });
   // Connection admission is outside this test; this fixture observes route ownership.
   ctx.provide('connection', { fetch: { register(value) { route = value; return () => { route = undefined; }; } } });
   try {
@@ -109,7 +109,7 @@ test('Cordis Host mount registers streaming RPC and disposes route and persisten
 });
 
 test('multi-module system survives official storage cold reopen without rewriting prior requirements', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'workdsh-system-requirements-'));
+  const root = await mkdtemp(join(tmpdir(), 'sfwork-system-requirements-'));
   let ctx, store;
   const system = { schemaVersion: '1', modules: [
     { id: 'data', title: '数据管理', pages: [{ id: 'sources', title: '数据来源' }], dependsOn: [] },

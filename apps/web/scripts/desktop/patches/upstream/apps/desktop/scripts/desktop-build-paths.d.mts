@@ -12,8 +12,8 @@ export interface DesktopTargetBuildPaths {
   readonly packedDsh: string
   readonly packedVendor: string
   readonly packedLandlock: string
-  // WORKDSH TEST PATCH: local WorkDSH profile tarball directory.
-  readonly packedWorkdsh: string
+  // SFWORK TEST PATCH: local SFWork profile tarball directory.
+  readonly packedSfwork: string
   readonly downloads: string
 }
 

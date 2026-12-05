@@ -10,7 +10,7 @@ test('backend authentication trusts only live organization sessions and forwards
   const server = createServer((req, res) => {
     calls++;
     assert.equal(req.url, '/api/auth/me');
-    assert.equal(req.headers.cookie, 'workdsh-admin-session=abcdefghijklmnop');
+    assert.equal(req.headers.cookie, 'sfwork-admin-session=abcdefghijklmnop');
     assert.equal(req.headers['x-principal-id'], undefined);
     res.setHeader('content-type', 'application/json');
     if (!enabled) { res.writeHead(401).end('{}'); return; }
@@ -19,9 +19,9 @@ test('backend authentication trusts only live organization sessions and forwards
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   try {
     const verify = enterpriseBackendAuthentication(`http://127.0.0.1:${server.address().port}`);
-    const req = { headers: { cookie: 'other=secret; workdsh-admin-session=abcdefghijklmnop', 'x-principal-id': 'forged-b' } };
+    const req = { headers: { cookie: 'other=secret; sfwork-admin-session=abcdefghijklmnop', 'x-principal-id': 'forged-b' } };
     assert.deepEqual(await verify(req), { principalId: 'verified-a', organizationId: 'org', active: true, role: 'member' });
-    for (const cookie of ['', 'workdsh-admin-session=short', 'workdsh-admin-session=abcdefghijklmnop; workdsh-admin-session=abcdefghijklmnop']) {
+    for (const cookie of ['', 'sfwork-admin-session=short', 'sfwork-admin-session=abcdefghijklmnop; sfwork-admin-session=abcdefghijklmnop']) {
       await assert.rejects(verify({ headers: { cookie } }), /authentication required/);
     }
     assert.equal(calls, 1);

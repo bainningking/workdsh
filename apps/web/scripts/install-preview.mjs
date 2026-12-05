@@ -28,7 +28,7 @@ const home = resolvePreviewHome();
 const artifacts = join(root, '.artifacts');
 // pnpm includes local archive paths in its store index filename. Keep the
 // immutable archive path short even when this checkout is a nested worktree.
-const previewPacks = resolve(process.env.WORKDSH_PREVIEW_PACKS_HOME ?? join(homedir(), '.cache/workdsh-preview-packs'));
+const previewPacks = resolve(process.env.SFWORK_PREVIEW_PACKS_HOME ?? join(homedir(), '.cache/sfwork-preview-packs'));
 const env = { ...process.env, DSH_HOME: home, DSH_AGENTS_HOME: process.env.DSH_AGENTS_HOME ?? join(home, 'agents'), PATH: `${join(root, 'node_modules/.bin')}:${dirname(process.execPath)}:${process.env.PATH}` };
 const exec = promisify(execFile);
 const run = async (tool, args) => {
@@ -80,9 +80,9 @@ const previewManifest = JSON.parse(await readFile(previewManifestPath, 'utf8'));
 const normalizedManifest = withoutRedundantAgentTeamProfile(previewManifest);
 if (normalizedManifest) {
   await writeFile(previewManifestPath, `${JSON.stringify(normalizedManifest, null, 2)}\n`);
-  console.log('Removed redundant standalone Agent Team profile from preview; WorkDSH experts owns Team composition.');
+  console.log('Removed redundant standalone Agent Team profile from preview; SFWork experts owns Team composition.');
 }
-// Reinstall the pinned official Web bundle as well as the WorkDSH layers. An
+// Reinstall the pinned official Web bundle as well as the SFWork layers. An
 // existing preview Profile may have been created by an older DSH release; its
 // bundle list alone does not upgrade the packages that provide newly added Web
 // surfaces such as Terminal and archived-session recovery.
@@ -188,11 +188,11 @@ for (const { directory, manifest } of packages) {
   }
 }
 // Preserve authentic CLI-installed workbench archives for Host verification.
-const archiveDirectory = join(profile, 'workdsh-bootstrap-archives');
+const archiveDirectory = join(profile, 'sfwork-bootstrap-archives');
 await mkdir(archiveDirectory, { recursive: true });
 const archiveEntries = [];
 for (const [index, { manifest }] of packages.entries()) {
-  const descriptor = manifest.workdsh?.workbench;
+  const descriptor = manifest.sfwork?.workbench;
   if (!descriptor) continue;
   const fileName = `${manifest.name}-${manifest.version}.tgz`;
   const bytes = await readFile(tarballs[index]);
@@ -200,5 +200,5 @@ for (const [index, { manifest }] of packages.entries()) {
   archiveEntries.push({ fileName, packageName: manifest.name, version: manifest.version, workbenchId: descriptor.id, sha256: createHash('sha256').update(bytes).digest('hex') });
 }
 await writeFile(join(archiveDirectory, 'index.json'), JSON.stringify({ version: 1, entries: archiveEntries }, null, 2) + '\n');
-console.log('Installed Skill, Expert, Connector, Office, Library, Projects, Workbenches, Quality Analysis and WorkDSH presentation as separate official Profile layers.');
+console.log('Installed Skill, Expert, Connector, Office, Library, Projects, Workbenches, Quality Analysis and SFWork presentation as separate official Profile layers.');
 console.log('Start the stopped preview with: corepack pnpm preview');

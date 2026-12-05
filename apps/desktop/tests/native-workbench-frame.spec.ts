@@ -9,7 +9,7 @@ const PATCH_SPEC = JSON.parse(readFileSync(new URL('../../../scripts/native-work
 
 describe('Desktop native Conversation frame guard', () => {
   it('fails closed for unsupported installed bytes and leaves the original file untouched', async () => {
-    const profile = await mkdtemp(join(tmpdir(), 'workdsh-desktop-frame-'))
+    const profile = await mkdtemp(join(tmpdir(), 'sfwork-desktop-frame-'))
     const pkg = join(profile, 'node_modules/@deepseek-ai/dsh-client-ui-conversation')
     const target = join(pkg, 'lib/client.js')
     try {

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { parseDeploymentConfig } from '../src/deployment-config.ts'
 
 export function prepareDeploymentConfig(outputDirectory: string, inputFile?: string): void {
-  const output = join(outputDirectory, 'workdsh-config.json')
+  const output = join(outputDirectory, 'sfwork-config.json')
   // A personal build, or a failed company build, must never reuse another
   // organization's previously generated configuration.
   rmSync(output, { force: true })
@@ -21,5 +21,5 @@ export function prepareDeploymentConfig(outputDirectory: string, inputFile?: str
 
 export default function beforePack(): void {
   const desktopRoot = dirname(dirname(fileURLToPath(import.meta.url)))
-  prepareDeploymentConfig(join(desktopRoot, 'build', 'deployment'), process.env.WORKDSH_DEPLOYMENT_CONFIG)
+  prepareDeploymentConfig(join(desktopRoot, 'build', 'deployment'), process.env.SFWORK_DEPLOYMENT_CONFIG)
 }

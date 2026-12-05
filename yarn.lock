@@ -1218,9 +1218,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"app-builder-lib@patch:app-builder-lib@npm%3A26.15.7#./patches/app-builder-lib@26.15.7.patch::locator=workdsh-desktop-workspace%40workspace%3A.":
+"app-builder-lib@patch:app-builder-lib@npm%3A26.15.7#./patches/app-builder-lib@26.15.7.patch::locator=sfwork-desktop-workspace%40workspace%3A.":
   version: 26.15.7
-  resolution: "app-builder-lib@patch:app-builder-lib@npm%3A26.15.7#./patches/app-builder-lib@26.15.7.patch::version=26.15.7&hash=5ac45c&locator=workdsh-desktop-workspace%40workspace%3A."
+  resolution: "app-builder-lib@patch:app-builder-lib@npm%3A26.15.7#./patches/app-builder-lib@26.15.7.patch::version=26.15.7&hash=5ac45c&locator=sfwork-desktop-workspace%40workspace%3A."
   dependencies:
     "@electron/asar": "npm:3.4.1"
     "@electron/fuses": "npm:^1.8.0"
@@ -3464,6 +3464,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"sfwork-desktop-workspace@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "sfwork-desktop-workspace@workspace:."
+  dependenciesMeta:
+    electron:
+      built: true
+    esbuild:
+      built: true
+  languageName: unknown
+  linkType: soft
+
 "sharp@npm:0.35.3":
   version: 0.35.3
   resolution: "sharp@npm:0.35.3"
@@ -4163,17 +4174,6 @@ __metadata:
   checksum: 10c0/1cde0b01b827d2cf4cb11db962f3958b9175d5d9e7ac7361d1a7b0e2dc6069a263e69118bd974c4f6d0a890ef4eedfe34cf3d5167ec14203dbc9a18620537054
   languageName: node
   linkType: hard
-
-"workdsh-desktop-workspace@workspace:.":
-  version: 0.0.0-use.local
-  resolution: "workdsh-desktop-workspace@workspace:."
-  dependenciesMeta:
-    electron:
-      built: true
-    esbuild:
-      built: true
-  languageName: unknown
-  linkType: soft
 
 "wrap-ansi@npm:^7.0.0":
   version: 7.0.0

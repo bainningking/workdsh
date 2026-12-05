@@ -20,7 +20,7 @@ test('published package evidence must match identity, exact version, registry an
 });
 
 test('preflight separates retired overrides, unavailable direct packages and runtime acceptance', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'workdsh-upgrade-preflight-'));
+  const root = await mkdtemp(join(tmpdir(), 'sfwork-upgrade-preflight-'));
   try {
     await mkdir(join(root, 'apps/web'), { recursive: true });
     await mkdir(join(root, 'packages/feature'), { recursive: true });

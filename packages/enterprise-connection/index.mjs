@@ -1,2 +1,2 @@
-export const name="workdsh-enterprise-connection";
+export const name="sfwork-enterprise-connection";
 export function apply() {}

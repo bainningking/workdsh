@@ -6,7 +6,7 @@ import type {
   EnterpriseResourceBundle,
   EnterpriseResourceState,
   EnterpriseResourceStatus,
-} from 'workdsh-contracts';
+} from 'sfwork-contracts';
 import { DesktopAuthority, DesktopAuthorityError } from './desktop-authority.js';
 import { readProtectedFile } from './protected-file.js';
 

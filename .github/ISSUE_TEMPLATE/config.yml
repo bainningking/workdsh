@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: User guide / 使用指南
-    url: https://github.com/techflag/workdsh/blob/main/docs/user-guide.md
+    url: https://github.com/techflag/sfwork/blob/main/docs/user-guide.md
     about: Read the usage guide before submitting / 提交前可查看使用指南
-  - name: WorkDSH Admin backend / 企业管理后台问题
-    url: https://github.com/techflag/workdsh-admin/issues
+  - name: SFWork Admin backend / 企业管理后台问题
+    url: https://github.com/techflag/sfwork-admin/issues
     about: Backend accounts, permissions and model forwarding / 后台账号、权限与模型转发问题

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 const webRequire = createRequire(new URL('../../../../apps/web/package.json', import.meta.url));
 const runtimeRequire = createRequire(new URL('../../projects/package.json', import.meta.url));
 const { build } = webRequire('esbuild');
-const built = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/development-operations.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'workdsh-contracts': fileURLToPath(new URL('../../../contracts/src/index.ts', import.meta.url)) }, plugins: [{ name: 'official-runtime', setup(builder) { builder.onResolve({ filter: /^(?:@deepseek-ai\/dsh-storage-domain|zod)$/ }, args => ({ path: pathToFileURL(runtimeRequire.resolve(args.path)).href, external: true })); } }] });
+const built = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/development-operations.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'sfwork-contracts': fileURLToPath(new URL('../../../contracts/src/index.ts', import.meta.url)) }, plugins: [{ name: 'official-runtime', setup(builder) { builder.onResolve({ filter: /^(?:@deepseek-ai\/dsh-storage-domain|zod)$/ }, args => ({ path: pathToFileURL(runtimeRequire.resolve(args.path)).href, external: true })); } }] });
 const { WorkbenchDevelopmentOperations } = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString('base64')}`);
 const load = async name => import(pathToFileURL(runtimeRequire.resolve(name)).href);
 const { Context } = await load('@deepseek-ai/cordis');
@@ -22,7 +22,7 @@ async function boot(root) { const ctx = new Context(); await ctx.plugin(Storage)
 const target = { hostId: 'host', installationId: 'desktop', profileId: 'default', harnessVersion: '0.2.0-rc.2' };
 const intent = { id: 'install-1', iterationId: 'iteration-1', kind: 'install', target, inputHash: 'a'.repeat(64), expectedInstalledHash: 'b'.repeat(64) };
 test('durable operation identity survives unknown results and rejects changed target or input on reuse', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'workdsh-development-operations-'));
+  const root = await mkdtemp(join(tmpdir(), 'sfwork-development-operations-'));
   let ctx, journal;
   try {
     ctx = await boot(root);
@@ -51,7 +51,7 @@ test('durable operation identity survives unknown results and rejects changed ta
   } finally { await journal?.close(); await ctx?.fiber.dispose(); await rm(root, { recursive: true, force: true }); }
 });
 test('operation transitions enforce CAS, correct receipt kind, cancellation and durable shutdown', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'workdsh-development-operation-conflicts-'));
+  const root = await mkdtemp(join(tmpdir(), 'sfwork-development-operation-conflicts-'));
   const ctx = await boot(root);
   const journal = await WorkbenchDevelopmentOperations.open(ctx.storageDomain, actor, 'dev-1');
   try {

@@ -14,7 +14,7 @@ const value = (name, fallback) => {
   return index === -1 ? fallback : argv[index + 1];
 };
 const has = name => argv.includes(name);
-const profile = value('--profile', 'workdsh');
+const profile = value('--profile', 'sfwork');
 const directory = resolve(value('--directory', dirname(fileURLToPath(import.meta.url))));
 const dsh = value('--dsh', 'dsh');
 const dryRun = has('--dry-run');
@@ -34,21 +34,21 @@ const groupVersion = manifest.runtimeOverrides?.['@deepseek-ai/cordis-plugin-gro
 if (typeof groupVersion !== 'string' || !/^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$/.test(groupVersion)) throw new Error('Release manifest must pin the exact official Cordis group version.');
 const packages = new Map(manifest.packages.map(item => [item.name, item]));
 const defaultInstallOrder = [
-  'workdsh-provider-identity-local',
-  'workdsh-provider-browser-session',
-  'workdsh-plugin-audit',
-  'workdsh-plugin-access',
-  'workdsh-plugin-skills',
+  'sfwork-provider-identity-local',
+  'sfwork-provider-browser-session',
+  'sfwork-plugin-audit',
+  'sfwork-plugin-access',
+  'sfwork-plugin-skills',
   // The experts layer installs and activates the three official DSH Agent Team modules.
-  'workdsh-plugin-experts',
-  'workdsh-plugin-connectors',
-  'workdsh-plugin-library',
-  'workdsh-plugin-workbenches',
-  'workdsh-bundle',
+  'sfwork-plugin-experts',
+  'sfwork-plugin-connectors',
+  'sfwork-plugin-library',
+  'sfwork-plugin-workbenches',
+  'sfwork-bundle',
 ];
 
 const optionalFeatures = {
-  office:'workdsh-plugin-office',projects:'workdsh-plugin-projects',activity:'workdsh-plugin-activity','quality-analysis':'workdsh-plugin-quality-analysis',
+  office:'sfwork-plugin-office',projects:'sfwork-plugin-projects',activity:'sfwork-plugin-activity','quality-analysis':'sfwork-plugin-quality-analysis',
 };
 const requested = value('--with','');
 if (typeof requested !== 'string') throw new Error('--with requires comma-separated feature names');
@@ -74,7 +74,7 @@ for (const name of installOrder) {
 let installationEnv = process.env;
 if (!dryRun) {
   if (!/^pnpm@\d+\.\d+\.\d+$/.test(manifest.packageManager ?? '')) throw new Error('Release must pin pnpm');
-  const shimDirectory = mkdtempSync(join(tmpdir(), 'workdsh-pnpm-'));
+  const shimDirectory = mkdtempSync(join(tmpdir(), 'sfwork-pnpm-'));
   process.once('exit', () => rmSync(shimDirectory, { recursive: true, force: true }));
   const runner = join(shimDirectory, 'pnpm-runner.cjs');
   writeFileSync(runner, `const {spawnSync}=require('node:child_process');const result=spawnSync(${JSON.stringify(corepack)},['pnpm',...process.argv.slice(2)],{stdio:'inherit',env:{...process.env,COREPACK_ENABLE_PROJECT_SPEC:'1'}});if(result.error)throw result.error;process.exit(result.status??1);\n`);
@@ -105,7 +105,7 @@ const dshHome = resolve(process.env.DSH_HOME || join(homedir(), '.dsh'));
 const versionResult = execute(['--version'], { always: true, capture: true });
 const actualHarness = versionResult?.stdout?.trim();
 if (actualHarness !== expectedHarness) {
-  throw new Error(`WorkDSH ${manifest.version} requires dsh ${expectedHarness}; found ${actualHarness || 'unknown'}. Pass --dsh /absolute/path/to/a-compatible-dsh.`);
+  throw new Error(`SFWork ${manifest.version} requires dsh ${expectedHarness}; found ${actualHarness || 'unknown'}. Pass --dsh /absolute/path/to/a-compatible-dsh.`);
 }
 
 const profileManifest = join(dshHome, 'profiles', profile, 'package.json');
@@ -168,7 +168,7 @@ if (!dryRun && existsSync(workspaceFile)) {
 }
 
 // Retain installation assets independently of the download/candidate directory.
-const installAssets = join(dshHome, 'profiles', profile, 'workdsh-package-assets');
+const installAssets = join(dshHome, 'profiles', profile, 'sfwork-package-assets');
 const selectedAssets = installOrder.map(name => {
   const item = packages.get(name);
   if (dryRun) return join(directory, item.filename);
@@ -184,7 +184,7 @@ execute(['plugin', '--profile', profile, 'add', `@deepseek-ai/dsh-base@${expecte
 if (!dryRun) {
   const profilePackage = JSON.parse(readFileSync(profileManifest, 'utf8'));
   const bundles = profilePackage.dsh?.profile?.bundles ?? [];
-  for (const name of installOrder) if (name !== 'workdsh-provider-browser-session' && !bundles.includes(name)) bundles.push(name);
+  for (const name of installOrder) if (name !== 'sfwork-provider-browser-session' && !bundles.includes(name)) bundles.push(name);
   profilePackage.dsh = { ...profilePackage.dsh, profile: { ...profilePackage.dsh?.profile, bundles } };
   writeFileSync(profileManifest, JSON.stringify(profilePackage, null, 2) + '\n');
 }
@@ -197,7 +197,7 @@ if (!dryRun) {
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
-// Profiles disable automatic peers, because WorkDSH's build-only workspace peers
+// Profiles disable automatic peers, because SFWork's build-only workspace peers
 // are bundled and not published to npm. Install the official runtime peer closure
 // explicitly so a clean Profile can boot without relying on the developer repo.
 if (!dryRun) {
@@ -224,5 +224,5 @@ if (!dryRun) {
 }
 if (!dryRun) await retainWorkbenchArchives(join(dshHome, 'profiles', profile), directory, installOrder.map(name => packages.get(name)));
 const profileCli = join(dshHome, 'profiles', profile, 'node_modules', '@deepseek-ai', 'dsh', 'lib', 'bin.js');
-console.log(`\nWorkDSH ${manifest.version} ${dryRun ? 'installation plan verified' : 'is installed'} in profile ${profile}.`);
+console.log(`\nSFWork ${manifest.version} ${dryRun ? 'installation plan verified' : 'is installed'} in profile ${profile}.`);
 console.log(`Start it with: node ${JSON.stringify(profileCli)} --profile ${JSON.stringify(profile)}`);

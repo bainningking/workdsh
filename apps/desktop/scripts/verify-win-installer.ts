@@ -91,13 +91,13 @@ export function verifyWindowsInstaller(
   const distDir = join(options.desktopRoot, 'dist')
   const installerPath = join(
     distDir,
-    `WorkDSH-${options.version}-x64-Setup.exe`,
+    `SFWork-${options.version}-x64-Setup.exe`,
   )
-  const applicationPath = join(distDir, 'win-unpacked', 'WorkDSH.exe')
+  const applicationPath = join(distDir, 'win-unpacked', 'SFWork.exe')
 
   assertPortableExecutable(installerPath, 'Windows NSIS installer')
   assertPortableExecutable(applicationPath, 'unpacked Windows application')
-  const runtimeRoot = join(distDir, 'win-unpacked', 'resources', 'workdsh-runtime', 'primary-runtime')
+  const runtimeRoot = join(distDir, 'win-unpacked', 'resources', 'sfwork-runtime', 'primary-runtime')
   const runtime = JSON.parse(readFileSync(join(runtimeRoot, 'runtime.json'), 'utf8')) as {
     desktopVersion?: unknown
     platform?: unknown

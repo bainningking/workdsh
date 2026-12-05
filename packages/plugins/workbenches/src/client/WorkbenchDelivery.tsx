@@ -3,7 +3,7 @@ import{createWorkbenchCatalogClient,type WorkbenchCatalogEntry}from'./catalog-cl
 import{createWorkbenchActivationClient}from'./activation-client.js';
 import{createWorkbenchDevelopmentClient}from'./development-client.js';
 import{workbenchDeliveryState}from'./delivery-state.js';
-import type{WorkbenchDevelopmentIndexEntry}from'workdsh-contracts';
+import type{WorkbenchDevelopmentIndexEntry}from'sfwork-contracts';
 import type{AcceptanceBinding}from'../runtime/acceptance-service.js';
 type Review={binding?:AcceptanceBinding;ready:boolean;criteria?:string;accepted?:{acceptedAt:string}};
 export function WorkbenchDelivery({entry,criteria,refreshToken,canOpen,onOpen,onPackage,onFeedback,onContinue,submitting,submissionMessage,submissionError}:{submitting?:boolean;submissionMessage?:string;submissionError?:string;entry:WorkbenchDevelopmentIndexEntry;criteria?:string;refreshToken:number;canOpen?:(id:string)=>boolean;onOpen?:(id:string)=>void;onPackage:()=>void;onFeedback:()=>void;onContinue:()=>void}){
@@ -12,9 +12,9 @@ export function WorkbenchDelivery({entry,criteria,refreshToken,canOpen,onOpen,on
  const request=useRef<AbortController|undefined>(undefined),operation=useRef(false),generation=useRef(0);
  const d=entry.development;
  const lifetime=useRef(new AbortController());useEffect(()=>()=>lifetime.current.abort(),[]);
- async function review(accept?:AcceptanceBinding,signal?:AbortSignal){const r=await fetch('/api/workdsh-workbench-acceptance',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({developmentId:d.id,...(accept?{accept}:{})}),signal:AbortSignal.any([AbortSignal.timeout(30000),...(signal?[signal]:[])])});const j=await r.json();if(!r.ok||j.ok!==true)throw Error(j.error?.code??'workbench/acceptance-unavailable');return j.value as Review;}
+ async function review(accept?:AcceptanceBinding,signal?:AbortSignal){const r=await fetch('/api/sfwork-workbench-acceptance',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({developmentId:d.id,...(accept?{accept}:{})}),signal:AbortSignal.any([AbortSignal.timeout(30000),...(signal?[signal]:[])])});const j=await r.json();if(!r.ok||j.ok!==true)throw Error(j.error?.code??'workbench/acceptance-unavailable');return j.value as Review;}
  async function refresh(){if(request.current||operation.current)return;const controller=new AbortController();request.current=controller;const id=++generation.current;
-  try{const [rows,acceptance,candidates]=await Promise.all([catalog(controller.signal),review(undefined,controller.signal),(async()=>{const r=await fetch('/api/workdsh-workbench-source-candidates',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({developmentId:d.id}),signal:controller.signal});const j=await r.json();if(!r.ok||j.ok!==true||!Array.isArray(j.value))throw Error('candidate-check');return j.value.filter((x:any)=>x.candidate?.compatible===true).length;})()]);controller.signal.throwIfAborted();if(id!==generation.current)return;
+  try{const [rows,acceptance,candidates]=await Promise.all([catalog(controller.signal),review(undefined,controller.signal),(async()=>{const r=await fetch('/api/sfwork-workbench-source-candidates',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({developmentId:d.id}),signal:controller.signal});const j=await r.json();if(!r.ok||j.ok!==true||!Array.isArray(j.value))throw Error('candidate-check');return j.value.filter((x:any)=>x.candidate?.compatible===true).length;})()]);controller.signal.throwIfAborted();if(id!==generation.current)return;
    if(acceptance.binding&&acceptance.binding.requirementsRevision!==d.requirementsRevision)throw Error('requirements-changed');const row=rows.find(r=>r.packageName===d.packageName);setSnapshot({row,count:candidates,review:acceptance});setError(undefined);
   }catch{if(!controller.signal.aborted){setSnapshot(undefined);setError('当前交付状态未能核对，请重试。没有把它标记为完成。');}}
   finally{if(request.current===controller)request.current=undefined;}

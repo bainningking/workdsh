@@ -6,14 +6,14 @@ import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {retainWorkbenchArchives} from '../../scripts/retain-workbench-archives.mjs';
 test('retained business archives survive optional omissions and reject altered archives',async()=>{
- const root=await mkdtemp(join(tmpdir(),'workdsh-archives-')),profile=join(root,'profile');
+ const root=await mkdtemp(join(tmpdir(),'sfwork-archives-')),profile=join(root,'profile');
  try{
   const bytes=Buffer.from('quality package'),item={name:'quality',version:'1',filename:'quality-1.tgz',workbenchId:'company.quality',sha256:createHash('sha256').update(bytes).digest('hex')};
   await writeFile(join(root,item.filename),bytes);
   await retainWorkbenchArchives(profile,root,[item]);
   await retainWorkbenchArchives(profile,root,[]);
   await retainWorkbenchArchives(profile,root,[item]);
-  const path=join(profile,'workdsh-bootstrap-archives','index.json'),prior=await readFile(path,'utf8');
+  const path=join(profile,'sfwork-bootstrap-archives','index.json'),prior=await readFile(path,'utf8');
   assert.equal(JSON.parse(prior).entries.length,1);
   await writeFile(join(root,item.filename),'tampered');
   await assert.rejects(retainWorkbenchArchives(profile,root,[item]),/checksum/);
@@ -28,6 +28,6 @@ test('retained business archives survive optional omissions and reject altered a
   await retainWorkbenchArchives(profile,root,[updated]);
   const entries=JSON.parse(await readFile(path,'utf8')).entries;
   assert.equal(entries.length,1);assert.equal(entries[0].version,'2');
-  assert.equal((await readFile(join(profile,'workdsh-bootstrap-archives',`workbench-${item.sha256}.tgz`))).toString(),bytes.toString());
+  assert.equal((await readFile(join(profile,'sfwork-bootstrap-archives',`workbench-${item.sha256}.tgz`))).toString(),bytes.toString());
  }finally{await rm(root,{recursive:true,force:true});}
 });

@@ -1,11 +1,11 @@
 import {createHash} from 'node:crypto';
 import {defineDomain,type Domain,type DomainFacility} from '@deepseek-ai/dsh-storage-domain';
 import {z} from 'zod';
-import {assertActorContext,type ActorContext,type IdentityService} from 'workdsh-contracts';
+import {assertActorContext,type ActorContext,type IdentityService} from 'sfwork-contracts';
 
 function spec(actor:ActorContext){
   const key=createHash('sha256').update(JSON.stringify([actor.organizationId,actor.principalId])).digest('hex').slice(0,40);
-  return defineDomain({name:`workdsh_shortcuts_${key}`,version:1,global:{schema:z.object({organizationId:z.string(),principalId:z.string(),ids:z.array(z.string().min(1).max(128)).max(8)}),initial:{organizationId:actor.organizationId,principalId:actor.principalId,ids:[] as string[]}},tables:{}});
+  return defineDomain({name:`sfwork_shortcuts_${key}`,version:1,global:{schema:z.object({organizationId:z.string(),principalId:z.string(),ids:z.array(z.string().min(1).max(128)).max(8)}),initial:{organizationId:actor.organizationId,principalId:actor.principalId,ids:[] as string[]}},tables:{}});
 }
 /** Local Profile preferences, owned by the resolved account. A pin is navigation
  * intent only; live verified Client registration remains required to show it. */

@@ -25,7 +25,7 @@
 
 ## 可见正文同步契约
 
-同步监听官方公开 `session/created`、`session/event` 与 `session/flush`，随后通过共同 `workdshSessionAccess.inspect` 冷读，核验真实固定成员及 Session 所有权。上传范围只包括 `source.kind === 'user'` 的用户文字和已提交的助手文字，包括已提交的中断前缀；系统消息、注入内容、思考、工具轨迹和附件不进入 payload。
+同步监听官方公开 `session/created`、`session/event` 与 `session/flush`，随后通过共同 `sfworkSessionAccess.inspect` 冷读，核验真实固定成员及 Session 所有权。上传范围只包括 `source.kind === 'user'` 的用户文字和已提交的助手文字，包括已提交的中断前缀；系统消息、注入内容、思考、工具轨迹和附件不进入 payload。
 
 正文是按官方事件序号稳定标识的可见文字日志：后续编辑不会改写已上传的旧前缀。客户端只提交 `{ version: 1, deviceId, sessionId, revision, requestId, entries }`，entry 仅含 `{ seq, recordId, role, text }`；组织和成员由后台当前登录确定。Main 注入冻结设备，后台拒绝同一 Session 的无约束多设备写入。
 
@@ -46,7 +46,7 @@
 - 不安全的 payload 路径整体拒绝，保留上一份可用副本并标记 `FAILED`。
 - 分发只负责“落地与核对”，**不**并入个人的技能/专家/连接器管理器：本地资源与管理员分配的资源必须可区分。
 
-Host 侧接口：`ctx.workdshEnterprise.resources()` 返回 `EnterpriseResourceStatus`；Client 可读取 `/api/workdsh-enterprise-resources`（POST 触发一次同步）。
+Host 侧接口：`ctx.sfworkEnterprise.resources()` 返回 `EnterpriseResourceStatus`；Client 可读取 `/api/sfwork-enterprise-resources`（POST 触发一次同步）。
 
 ## 验收要求
 
@@ -56,4 +56,4 @@ Host 侧接口：`ctx.workdshEnterprise.resources()` 返回 `EnterpriseResourceS
 
 ## 独立业务插件认证
 
-Desktop 身份入口提供 `workdshEnterprise` 服务，业务插件通过 Cordis 注入，使用 `identity()` 与 `request()` 调用当前公司后台。凭据留在 Main，不读取 Token；允许的路径为 `/api/extensions/<plugin>/<operation>`。完整代码、后台权限要求及版本限制见[企业插件认证接入](../../../docs/ENTERPRISE-PLUGIN-AUTH.md)。
+Desktop 身份入口提供 `sfworkEnterprise` 服务，业务插件通过 Cordis 注入，使用 `identity()` 与 `request()` 调用当前公司后台。凭据留在 Main，不读取 Token；允许的路径为 `/api/extensions/<plugin>/<operation>`。完整代码、后台权限要求及版本限制见[企业插件认证接入](../../../docs/ENTERPRISE-PLUGIN-AUTH.md)。

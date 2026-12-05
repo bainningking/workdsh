@@ -1,7 +1,7 @@
 import {WorkbenchDelivery} from './WorkbenchDelivery.js';
 import {prepareWorkbenchResume,resumeFailureMessage} from './resume-development.js';
 import {createWorkbenchRequirementsClient} from './requirements-client.js';
-import type {WorkbenchDevelopmentIndexEntry} from 'workdsh-contracts';
+import type {WorkbenchDevelopmentIndexEntry} from 'sfwork-contracts';
 import {NativeWorkbenchConversation} from './native-conversation.js';
 import {createWorkbenchCreationClient,type CreationView} from './creation-client.js';
 import type {AuthoringEntry} from './authoring-navigation.js';
@@ -57,7 +57,7 @@ function Panel(props: WorkbenchAuthoringPanelProps) {
     setFailedDraft(undefined);setDraft(undefined);setGoal(undefined);setResumeNotice(undefined);setChecking(false);
     request.current?.abort(); request.current = undefined;
     const id = crypto.randomUUID();
-    setSelection({ developmentId: id, workbenchId: `workdsh.user-${id}`, packageName: `workdsh-workbench-${id}` });
+    setSelection({ developmentId: id, workbenchId: `sfwork.user-${id}`, packageName: `sfwork-workbench-${id}` });
     setCreating(false);setEditing(true);
     setOpening(false); setError(undefined); setSection('development');
   }

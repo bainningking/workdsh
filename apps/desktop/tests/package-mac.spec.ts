@@ -100,7 +100,7 @@ describe('macOS DMG smoke packaging', () => {
     const base = options(calls)
     packageMacSmoke({
       ...base,
-      env: { ...base.env, WORKDSH_MAC_ARCH: 'x64' },
+      env: { ...base.env, SFWORK_MAC_ARCH: 'x64' },
     })
     expect(calls[1]?.args).toContain('--x64')
     expect(calls[1]?.args).not.toContain('--universal')

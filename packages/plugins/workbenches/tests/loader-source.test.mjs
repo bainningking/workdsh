@@ -9,14 +9,14 @@ const require = createRequire(new URL('../../../../apps/web/package.json', impor
 const { build } = require('esbuild');
 const built = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/loader-source.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false });
 const { resolveWorkbenchLoaderSource } = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString('base64')}`);
-const hostBuilt = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/host-registration.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'workdsh-contracts': fileURLToPath(new URL('../../../contracts/src/workbenches.ts', import.meta.url)) } });
+const hostBuilt = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/host-registration.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'sfwork-contracts': fileURLToPath(new URL('../../../contracts/src/workbenches.ts', import.meta.url)) } });
 const { HostWorkbenchRegistration } = await import(`data:text/javascript;base64,${Buffer.from(hostBuilt.outputFiles[0].text).toString('base64')}`);
 const { Context } = await import(pathToFileURL(require.resolve('@deepseek-ai/cordis')).href);
 const harnessRequire = createRequire(require.resolve('@deepseek-ai/dsh/package.json'));
 const { default: Loader } = await import(pathToFileURL(harnessRequire.resolve('@deepseek-ai/cordis-plugin-loader')).href);
 
 test('official Loader locates actual package caller and rejects disposed contexts', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'workdsh-workbench-loader-'));
+  const root = await mkdtemp(join(tmpdir(), 'sfwork-workbench-loader-'));
   const ctx = new Context();
   try {
     const directory = join(root, 'node_modules', 'quality-probe');

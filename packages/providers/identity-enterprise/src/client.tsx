@@ -47,7 +47,7 @@ function Account(_props: PropsRuntime<'settings.section'>) {
     return () => { clearInterval(timer); lifetime.abort(); };
   }, []);
   const refreshSync = async (signal?: AbortSignal) => {
-    const response = await fetch('/api/workdsh-enterprise-sync', { credentials: 'same-origin', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000) });
+    const response = await fetch('/api/sfwork-enterprise-sync', { credentials: 'same-origin', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error('正文同步状态未确认。');
     const value = await response.json() as SyncStatus;
     if (value.desktop !== true || !Array.isArray(value.sessions)) throw new Error('正文同步状态无效。');
@@ -61,7 +61,7 @@ function Account(_props: PropsRuntime<'settings.section'>) {
     return () => { clearInterval(timer); lifetime.abort(); };
   }, [desktop]);
   const refreshResources = async (signal?: AbortSignal) => {
-    const response = await fetch('/api/workdsh-enterprise-resources', { credentials: 'same-origin', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000) });
+    const response = await fetch('/api/sfwork-enterprise-resources', { credentials: 'same-origin', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error('资源状态未确认。');
     const value = await response.json() as ResourceStatus;
     if (!Number.isSafeInteger(value.revision) || !Array.isArray(value.assets)) throw new Error('资源状态无效。');
@@ -77,7 +77,7 @@ function Account(_props: PropsRuntime<'settings.section'>) {
   const syncResources = async () => {
     setBusy(true); setResourceError('');
     try {
-      const response = await fetch('/api/workdsh-enterprise-resources', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(60000) });
+      const response = await fetch('/api/sfwork-enterprise-resources', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(60000) });
       if (!response.ok) throw new Error('资源同步未确认。');
       await refreshResources();
     } catch { setResourceError('资源同步未确认，请检查登录和网络后重试。'); }
@@ -87,7 +87,7 @@ function Account(_props: PropsRuntime<'settings.section'>) {
     setSubmission({ state: 'busy', message: '', error: '' });
     try {
       const text = await file.text();
-      const response = await fetch('/api/workdsh-enterprise-resources/submission', {
+      const response = await fetch('/api/sfwork-enterprise-resources/submission', {
         method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
         body: text, signal: AbortSignal.timeout(60000),
       });
@@ -101,7 +101,7 @@ function Account(_props: PropsRuntime<'settings.section'>) {
   const syncAction = async (action: 'retry' | 'delete', sessionId?: string) => {
     setBusy(true); setSyncError('');
     try {
-      const response = await fetch('/api/workdsh-enterprise-sync', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ...(sessionId ? { sessionId } : {}) }), signal: AbortSignal.timeout(60000) });
+      const response = await fetch('/api/sfwork-enterprise-sync', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ...(sessionId ? { sessionId } : {}) }), signal: AbortSignal.timeout(60000) });
       if (!response.ok) throw new Error('正文同步操作未确认。');
       await refreshSync();
     } catch { setSyncError('正文同步操作未确认，请检查登录和网络后重试。'); }
@@ -131,7 +131,7 @@ function Account(_props: PropsRuntime<'settings.section'>) {
         </dl>
       </div>
       <button style={{ ...button, marginTop: 16 }} disabled={busy} onClick={() => void logout()}>{busy ? '正在退出…' : '退出企业账号'}</button>
-    </> : <div><p>企业插件已安装。连接公司后台并登录后，才会启用企业账号和权限。个人数据不会自动复制到企业空间。</p><button style={button} onClick={() => window.location.assign('workdsh://entry')}>连接企业</button></div>}
+    </> : <div><p>企业插件已安装。连接公司后台并登录后，才会启用企业账号和权限。个人数据不会自动复制到企业空间。</p><button style={button} onClick={() => window.location.assign('sfwork://entry')}>连接企业</button></div>}
     {desktop && account && <section aria-label="企业分配资源" style={{ marginTop: 24 }}>
       <h2 style={{ fontSize: 18 }}>企业分配资源</h2>
       <p style={{ lineHeight: 1.7, color: 'var(--dsw-alias-label-secondary)' }}>管理员分配的技能、专家与连接器会落到本机受管目录；必装项不可在本地卸载，禁用项不落地。这里只展示状态，不改变个人的技能与连接器设置。</p>
@@ -185,8 +185,8 @@ function Account(_props: PropsRuntime<'settings.section'>) {
     {error && <p role="alert" style={{ color: 'var(--dsw-alias-state-error-primary)' }}>{error}</p>}
   </section>;
 }
-export const name = 'workdsh-enterprise-identity-client';
+export const name = 'sfwork-enterprise-identity-client';
 export const inject = ['slots'];
 export function apply(ctx: Context): void {
-  ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: 'workdsh-enterprise-account', label: '企业账号', order: 18 }, Account));
+  ctx.slots.inject('settings.section', () => ctx.slots.register({ name: 'settings.section', id: 'sfwork-enterprise-account', label: '企业账号', order: 18 }, Account));
 }

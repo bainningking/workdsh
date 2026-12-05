@@ -6,8 +6,8 @@ import { join } from 'node:path'
 import * as yaml from 'js-yaml'
 
 const HOST = '127.0.0.1'
-const STATE_FILE = '.workdsh-loopback.json'
-const PATCH_FILE = '.workdsh-loopback.patch.yml'
+const STATE_FILE = '.sfwork-loopback.json'
+const PATCH_FILE = '.sfwork-loopback.patch.yml'
 // The carrier's lightweight declaration exposes load/dump only; retain a
 // bundled module import for the schema API instead of an external require.
 const codec = yaml as unknown as {

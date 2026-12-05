@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { WorkbenchSystemEditor } from './WorkbenchSystemEditor.js';
-import { parseWorkbenchRequirementsDraft, type WorkbenchRequirementsDraft } from 'workdsh-contracts';
+import { parseWorkbenchRequirementsDraft, type WorkbenchRequirementsDraft } from 'sfwork-contracts';
 import {requirementsSaveFailureMessage} from './requirements-save-error.js';
 export interface WorkbenchRequirementsFormProps {
   readonly initial?: WorkbenchRequirementsDraft;

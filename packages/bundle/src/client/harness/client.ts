@@ -10,7 +10,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client';
 import type {} from '@deepseek-ai/dsh-client-ui-session/client';
 import type {} from '@deepseek-ai/dsh-api-session-controller/client';
 import type { ISessions } from '@deepseek-ai/dsh-api-session-controller/client';
-import * as workbench from 'workdsh-plugin-workbench';
+import * as workbench from 'sfwork-plugin-workbench';
 import { BrandMark, BrandName, DiagnosticsMark } from '../components/Brand.js';
 import { DiagnosticsPanel, type Inventory } from '../components/DiagnosticsPanel.js';
 import { NavigationLocation } from '../components/NavigationLocation.js';
@@ -21,15 +21,15 @@ declare module '@deepseek-ai/cordis' {
 }
 
 declare module '@deepseek-ai/dsh-client-ui-sidebar-right/client' {
-  interface SidebarRightTabParamsMap { 'workdsh-agent-browser': Record<string, never>; }
+  interface SidebarRightTabParamsMap { 'sfwork-agent-browser': Record<string, never>; }
 }
 
-export const name = 'workdsh-client';
+export const name = 'sfwork-client';
 export const inject = ['slots', 'layout', 'remote', 'remote.pluginInventory', 'sessions', 'sidebarRight', 'sidebarRightTabs'];
 
 const productViews: Readonly<Record<string, string>> = {
-  experts: 'workdsh-experts', skills: 'workdsh-skills', assistant: 'workdsh-assistant', projects: 'workdsh-projects', 'project-detail': 'workdsh-project-detail',
-  library: 'workdsh-library', automation: 'workdsh-automation', more: 'workdsh-more',
+  experts: 'sfwork-experts', skills: 'sfwork-skills', assistant: 'sfwork-assistant', projects: 'sfwork-projects', 'project-detail': 'sfwork-project-detail',
+  library: 'sfwork-library', automation: 'sfwork-automation', more: 'sfwork-more',
 };
 
 export function apply(ctx: Context): void {
@@ -37,9 +37,9 @@ export function apply(ctx: Context): void {
   ctx.inject(['market'], scope => {
     if (scope.market.version !== 1) return;
     scope.market.setSettingsVisible(false);
-    scope.effect(() => () => scope.market.setSettingsVisible(true), 'workdsh.community-market.settings-visibility');
+    scope.effect(() => () => scope.market.setSettingsVisible(true), 'sfwork.community-market.settings-visibility');
     scope.slots.inject('plugins.item', () => scope.slots.register({
-      name: 'plugins.item', id: 'workdsh-community-market', order: -100,
+      name: 'plugins.item', id: 'sfwork-community-market', order: -100,
       label: '发现社区插件',
     }, communityMarketView(scope.market)));
   });
@@ -59,11 +59,11 @@ export function apply(ctx: Context): void {
     // inventory rather than making a request to a route that may not exist.
     void ctx.remote.pluginInventory.list().then(response => {
       if (disposed || !response.ok) return;
-      const provider = response.value.entries.find(row => row.moduleName === 'workdsh-provider-browser-session');
+      const provider = response.value.entries.find(row => row.moduleName === 'sfwork-provider-browser-session');
       if (!provider?.enabled) registerLegacy();
     }).catch(() => { /* Unknown inventory is not evidence that a provider is absent. */ });
     return () => { disposed = true; unregister?.(); };
-  }, 'workdsh.agent-browser.tab');
+  }, 'sfwork.agent-browser.tab');
   ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({ name: 'sidebar.right.pane.tab', key: agentBrowserKind }, AgentBrowserPage));
   ctx.effect(() => {
     const sessions = ctx.sessions as unknown as ISessions;
@@ -103,10 +103,10 @@ export function apply(ctx: Context): void {
     };
     const timer = window.setInterval(() => { void poll(); }, 900);
     return () => { disposed = true; unsubscribe(); window.clearInterval(timer); };
-  }, 'workdsh.agent-browser.auto-open');
-  ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: 'workdsh-shell-appearance' }, ShellAppearance));
+  }, 'sfwork.agent-browser.auto-open');
+  ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overlay', id: 'sfwork-shell-appearance' }, ShellAppearance));
   const diagnostics = new URL(window.location.href).searchParams.get('diagnostics') === '1';
-  const viewToPanel = diagnostics ? { ...productViews, diagnostics: 'workdsh-probe' } : productViews;
+  const viewToPanel = diagnostics ? { ...productViews, diagnostics: 'sfwork-probe' } : productViews;
   const panelToView = Object.fromEntries(Object.entries(viewToPanel).map(([view, panel]) => [panel, view]));
   const selectView = (view: string | null) => {
     const target = view === 'projects' && new URL(window.location.href).searchParams.has('project') ? 'project-detail' : view;
@@ -123,17 +123,17 @@ export function apply(ctx: Context): void {
   ctx.slots.inject('sidebar.brand.name', () => ctx.slots.register({ name: 'sidebar.brand.name', priority: -10 }, BrandName));
   ctx.slots.inject('sidebar.brand.mark', () => ctx.slots.register({ name: 'sidebar.brand.mark', priority: -10 }, BrandMark));
   ctx.slots.inject('shell.overlay', () => ctx.slots.register({
-    name: 'shell.overlay', id: 'workdsh-location', inject: () => ({ panelToView, selectView }),
+    name: 'shell.overlay', id: 'sfwork-location', inject: () => ({ panelToView, selectView }),
   }, NavigationLocation));
 
   ctx.slots.inject('main', () => {
     const dispose = diagnostics ? ctx.slots.register({
-      name: 'main', key: 'workdsh-probe', inject: () => ({
+      name: 'main', key: 'sfwork-probe', inject: () => ({
         inspect: async (): Promise<Inventory> => {
           const response = await ctx.remote.pluginInventory.list();
           if (!response.ok) throw new Error(response.error.code);
           return { total: response.value.entries.length, modules: response.value.entries
-            .filter(row => row.moduleName.startsWith('workdsh-'))
+            .filter(row => row.moduleName.startsWith('sfwork-'))
             .map(row => ({ module: row.moduleName, phase: row.fiberPhase })) };
         },
         returnToConversation: () => ctx.layout.selectPanel(null),
@@ -142,6 +142,6 @@ export function apply(ctx: Context): void {
     return dispose;
   });
   if (diagnostics) ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-    name: 'sidebar.panellist', id: 'workdsh-probe', label: 'WorkDSH 接入验证', order: 90,
+    name: 'sidebar.panellist', id: 'sfwork-probe', label: 'SFWork 接入验证', order: 90,
   }, DiagnosticsMark));
 }

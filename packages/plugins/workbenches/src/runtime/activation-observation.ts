@@ -1,4 +1,4 @@
-import type { WorkbenchPackageReceipt } from 'workdsh-contracts';
+import type { WorkbenchPackageReceipt } from 'sfwork-contracts';
 
 /** Persisted bundle selection does not prove the currently loaded version. */
 export function confirmWorkbenchRuntimeSelection<T extends {

@@ -41,7 +41,7 @@ function authority(directory, state) {
 }
 
 test('assigned assets materialize once, block, and report what actually landed', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'workdsh-resources-'));
+  const directory = await mkdtemp(join(tmpdir(), 'sfwork-resources-'));
   try {
     const state = { revision: 5, assets: [asset()] };
     const owner = authority(directory, state);
@@ -73,7 +73,7 @@ test('assigned assets materialize once, block, and report what actually landed',
 });
 
 test('a member-level block removes the files and reports REMOVED', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'workdsh-resources-'));
+  const directory = await mkdtemp(join(tmpdir(), 'sfwork-resources-'));
   try {
     const state = { revision: 5, assets: [asset()] };
     const owner = authority(directory, state);
@@ -96,7 +96,7 @@ test('a member-level block removes the files and reports REMOVED', async () => {
 });
 
 test('a withdrawn assignment is reported as removed and keeps no directory', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'workdsh-resources-'));
+  const directory = await mkdtemp(join(tmpdir(), 'sfwork-resources-'));
   try {
     const state = { revision: 7, assets: [asset(), asset({ assetId: 'asset-exp-2', kind: 'EXPERT', name: '分析师', version: '2.0.0' })] };
     const owner = authority(directory, state);
@@ -117,7 +117,7 @@ test('a withdrawn assignment is reported as removed and keeps no directory', asy
 });
 
 test('an unsafe payload path fails closed without replacing a good copy', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'workdsh-resources-'));
+  const directory = await mkdtemp(join(tmpdir(), 'sfwork-resources-'));
   try {
     const state = { revision: 9, assets: [asset()] };
     const owner = authority(directory, state);

@@ -19,14 +19,14 @@ async function executeTool(
   signal: AbortSignal,
 ) {
   const batch = await ctx.tools.execute({
-    calls: [{ type: 'tool-call', id: ToolCallId(`workdsh-browser-${randomUUID()}`), name, arguments: JSON.stringify(args ?? {}) }],
+    calls: [{ type: 'tool-call', id: ToolCallId(`sfwork-browser-${randomUUID()}`), name, arguments: JSON.stringify(args ?? {}) }],
     ...(agent === undefined ? {} : { agent }),
     signal,
   });
   return batch.results[0]?.result;
 }
 
-export const browserViewPath = '/api/workdsh-agent-browser';
+export const browserViewPath = '/api/sfwork-agent-browser';
 const browserPrefix = 'mcp__playwright-mcp__browser_';
 const screenshotName = `${browserPrefix}take_screenshot`;
 // Information/installation tools do not establish a page that should be shown.
@@ -97,12 +97,12 @@ export function registerBrowserView(ctx: Context): void {
     captures.get(sessionId)?.abort(); captures.delete(sessionId);
     frames.delete(sessionId); queues.delete(sessionId);
   };
-  ctx.effect(() => () => { disposed = true; for (const capture of captures.values()) capture.abort(); captures.clear(); frames.clear(); activities.clear(); agents.clear(); queues.clear(); }, 'workdsh.browser-view');
+  ctx.effect(() => () => { disposed = true; for (const capture of captures.values()) capture.abort(); captures.clear(); frames.clear(); activities.clear(); agents.clear(); queues.clear(); }, 'sfwork.browser-view');
 
   ctx.on('agent/created', ({ agent }) => {
     const sessionId = String(agent.session.id);
     agents.set(sessionId, agent);
-    agent.ctx.effect(() => () => { clear(sessionId); activities.delete(sessionId); agents.delete(sessionId); }, 'workdsh.browser-view.session');
+    agent.ctx.effect(() => () => { clear(sessionId); activities.delete(sessionId); agents.delete(sessionId); }, 'sfwork.browser-view.session');
     return undefined;
   });
 
@@ -187,5 +187,5 @@ export function registerBrowserView(ctx: Context): void {
       return Response.json({ frame: unchanged ? null : frame, unchanged, activity: activities.get(sessionId) ?? null }, { headers: { 'cache-control': 'no-store' } });
     },
   });
-  ctx.effect(() => unregister, 'workdsh.browser-view.fetch');
+  ctx.effect(() => unregister, 'sfwork.browser-view.fetch');
 }

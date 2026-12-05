@@ -4,11 +4,11 @@ import type { InputState } from '@deepseek-ai/dsh-client-ui-conversation/client'
  * Allow only the named skills already present in its leading skill line. */
 export function isExpectedDevelopmentDraft(state: Pick<InputState, 'draft' | 'attachmentIds' | 'occurrences'>, instruction: string) {
   if (state.draft !== instruction || state.attachmentIds.length) return false;
-  const leading = /^(?:\/(?:cordis-plugin-development|workdsh-workbench-dev))(?:[ \t]+\/(?:cordis-plugin-development|workdsh-workbench-dev))*(?=\n|$)/.exec(instruction)?.[0];
+  const leading = /^(?:\/(?:cordis-plugin-development|sfwork-workbench-dev))(?:[ \t]+\/(?:cordis-plugin-development|sfwork-workbench-dev))*(?=\n|$)/.exec(instruction)?.[0];
   let end = 0;
   for (const occurrence of state.occurrences) {
     if (!leading || occurrence.source !== 'skill' || occurrence.invalid ||
-        !['/cordis-plugin-development', '/workdsh-workbench-dev'].includes(occurrence.ref) ||
+        !['/cordis-plugin-development', '/sfwork-workbench-dev'].includes(occurrence.ref) ||
         occurrence.clipboardText !== occurrence.ref || !Number.isInteger(occurrence.offset) ||
         occurrence.offset < end || occurrence.length !== occurrence.ref.length ||
         occurrence.offset + occurrence.length > leading.length ||

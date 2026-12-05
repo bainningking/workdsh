@@ -4,16 +4,16 @@ import { extname, join, relative, resolve, sep } from 'node:path';
 import type { SkillCatalogEntry, SkillCatalogIcon, SkillCatalogStatus, SkillCatalogSummary, SkillDiagnostic } from '../shared.js';
 
 /**
- * Read-only view over the WorkDSH-owned local skill catalog.
+ * Read-only view over the SFWork-owned local skill catalog.
  *
  * The catalog is plain data below the shared Agents home (`catalog.json`,
  * `icons/`, `payloads/`). This store owns metadata lookup, icon bytes and
  * payload resolution only; installation itself stays in the skill manager's
  * import path so Harness remains the discovery and execution owner.
  */
-export const skillCatalogIconPath = '/api/workdsh-skills/icon';
+export const skillCatalogIconPath = '/api/sfwork-skills/icon';
 const CATALOG_SCHEMA = 1;
-const CATALOG_KIND = 'workdsh-skill-catalog';
+const CATALOG_KIND = 'sfwork-skill-catalog';
 const skillNamePattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const contentTypes: Record<string, string> = {
   '.svg': 'image/svg+xml',
@@ -116,14 +116,14 @@ export class SkillCatalogStore {
     }
     // Product-owned labels; third-party names are never translated automatically.
     const builtinTitles: Readonly<Record<string, string>> = {
-      'workdsh-skill-creator': '技能创建与优化',
-      'workdsh-workbench-dev': '工作台制作与持续开发',
-      'workdsh-expert-manager': '专家与专家团制作',
-      'workdsh-ppt-design': 'PPT 专业设计',
-      'workdsh-word-design': 'Word 文档设计',
-      'workdsh-excel-design': 'Excel 表格设计',
-      'workdsh-web-design': '网页设计与制作',
-      'workdsh-pdf-design': 'PDF 文档设计',
+      'sfwork-skill-creator': '技能创建与优化',
+      'sfwork-workbench-dev': '工作台制作与持续开发',
+      'sfwork-expert-manager': '专家与专家团制作',
+      'sfwork-ppt-design': 'PPT 专业设计',
+      'sfwork-word-design': 'Word 文档设计',
+      'sfwork-excel-design': 'Excel 表格设计',
+      'sfwork-web-design': '网页设计与制作',
+      'sfwork-pdf-design': 'PDF 文档设计',
     };
     for (const [name, title] of Object.entries(builtinTitles)) {
       if (installed.has(name) && (!rows.get(name)?.title || rows.get(name)?.title === name)) rows.set(name, { ...rows.get(name), title });

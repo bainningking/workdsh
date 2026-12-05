@@ -1,5 +1,5 @@
 {
-  "name": "workdsh-provider-identity-enterprise",
+  "name": "sfwork-provider-identity-enterprise",
   "version": "0.1.0-alpha.3",
   "private": true,
   "type": "module",
@@ -63,7 +63,7 @@
   "devDependencies": {
     "@deepseek-ai/cordis": "4.1.0",
     "@types/node": "22.19.0",
-    "workdsh-contracts": "workspace:*",
+    "sfwork-contracts": "workspace:*",
     "@deepseek-ai/dsh-client-connection": "0.2.2-rc.1",
     "@deepseek-ai/dsh-client-ui-layout": "0.2.2-rc.1",
     "@deepseek-ai/dsh-client-ui-renderer": "0.2.2-rc.1",

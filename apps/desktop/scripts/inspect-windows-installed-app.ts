@@ -47,7 +47,7 @@ export function inspectInstalledWindowsApp(
   const root = resolve(installRoot)
   const normalizedIgnoredPaths = ignoreRelativePaths.map(normalizeWindowsNsisAbRelativePath)
   const resourcesPath = join(root, 'resources')
-  const executablePath = join(root, 'WorkDSH.exe')
+  const executablePath = join(root, 'SFWork.exe')
   const asarPath = join(resourcesPath, 'app.asar')
   const unpackedPath = join(resourcesPath, 'app.asar.unpacked')
   const errors: string[] = []
@@ -73,7 +73,7 @@ export function inspectInstalledWindowsApp(
       closeSync(descriptor)
     }
     const header = headerBuffer.toString('ascii')
-    if (header !== 'MZ') errors.push('WorkDSH.exe does not have a Windows PE header')
+    if (header !== 'MZ') errors.push('SFWork.exe does not have a Windows PE header')
   } catch (cause) {
     errors.push(`application executable is unavailable: ${message(cause)}`)
   }
@@ -90,7 +90,7 @@ export function inspectInstalledWindowsApp(
   try {
     const entries = listPackage(asarPath, { isPack: false })
       .map(entry => entry.replace(/^[/\\]+/u, '').replaceAll('\\', '/'))
-    for (const required of ['package.json', 'lib/workdsh-main.js']) {
+    for (const required of ['package.json', 'lib/sfwork-main.js']) {
       if (!entries.includes(required)) errors.push(`app.asar is missing ${required}`)
     }
     let packageName: string | null = null

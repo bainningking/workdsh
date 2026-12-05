@@ -8,7 +8,7 @@ import {WorkbenchNavigation} from './WorkbenchNavigation.js';
 import {NativeWorkbenchConversationSeatProvider,type NativeWorkbenchConversationSeat} from './native-conversation.js';
 
 declare module '@deepseek-ai/dsh-client-ui-slots'{interface SlotMap{
- 'workdsh.workbench.frame':{kind:'single';scope:'root';owner:{conversation:React.ReactNode}};
+ 'sfwork.workbench.frame':{kind:'single';scope:'root';owner:{conversation:React.ReactNode}};
 }}
 type Entry={mount:WorkbenchPageMount;Page:WorkbenchPageComponent};
 /** Layout only: the patched native owner supplies its already-created subtree.
@@ -25,7 +25,7 @@ export function createNativeFrame(ctx:Pick<Context,'slots'|'layout'|'uiWorkspace
   const [container]=useState(()=>{const node=document.createElement('div');Object.assign(node.style,{height:'100%',minHeight:'0',minWidth:'0',flex:'1',display:'flex',flexDirection:'column'});return node;});
   const selected=state.entries.some(e=>e.mount.panelKey===state.active);
   useLayoutEffect(()=>()=>container.remove(),[container]);
-  return <div className={`wd-native-frame${selected&&shown?' has-conversation':''}`} data-workdsh-full-native-frame="" style={{height:'100%',minHeight:0,minWidth:0,display:'flex',overflow:'hidden'}}>
+  return <div className={`wd-native-frame${selected&&shown?' has-conversation':''}`} data-sfwork-full-native-frame="" style={{height:'100%',minHeight:0,minWidth:0,display:'flex',overflow:'hidden'}}>
    <style>{`.wd-native-business{flex:1;min-width:0;min-height:0;overflow:auto}.wd-native-business.managed{flex-direction:column;overflow:hidden}.wd-native-managed-page{flex:1;min-height:0;min-width:0;overflow:auto}.wd-native-conversation{min-height:0;min-width:0;display:flex;flex-direction:column;flex:1}.wd-native-conversation.companion{flex:0 0 44%;min-width:320px;border-left:1px solid var(--dsw-alias-border-l2)}.wd-native-mobile-back{display:none}@media(max-width:900px){.wd-native-frame.has-conversation .wd-native-business{display:none!important}.wd-native-conversation.companion{flex:1;min-width:0}.wd-native-mobile-back{display:block;align-self:flex-end;margin:8px;padding:6px 10px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l2);border-radius:8px}}`}</style>
    {createPortal(conversation,container)}
    {state.entries.map(entry=><Business key={entry.mount.panelKey} entry={entry} active={state.active===entry.mount.panelKey} setShown={setShown}/>)}
@@ -38,16 +38,16 @@ export function createNativeFrame(ctx:Pick<Context,'slots'|'layout'|'uiWorkspace
  function Business({entry,active:visible,setShown}:{entry:Entry;active:boolean;setShown:(shown:boolean)=>void}){
   const seat=useMemo<NativeWorkbenchConversationSeat>(()=>({signal:entry.mount.signal,active:visible,setShown,setClose:fn=>{if(visible)close=fn;},
    openSession:id=>{if(visible)ctx.uiWorkspace.openSession(id as Parameters<typeof ctx.uiWorkspace.openSession>[0]);}}),[entry,visible,setShown]);
-  const managed=entry.mount.panelKey.startsWith('workdsh-workbench:');
+  const managed=entry.mount.panelKey.startsWith('sfwork-workbench:');
   return <div className={`wd-native-business${managed?' managed':''}`} hidden={!visible} style={{display:visible?(managed?'flex':'block'):'none'}}>
    <NativeWorkbenchConversationSeatProvider seat={seat}>
-    {managed&&<WorkbenchNavigation mount={entry.mount} shortcuts={shortcuts} onBack={()=>ctx.layout.selectPanel('workdsh-workbench-manager' as never)}/>}
+    {managed&&<WorkbenchNavigation mount={entry.mount} shortcuts={shortcuts} onBack={()=>ctx.layout.selectPanel('sfwork-workbench-manager' as never)}/>}
     {managed?<div className="wd-native-managed-page"><entry.Page workbench={entry.mount}/></div>:<entry.Page workbench={entry.mount}/>}
    </NativeWorkbenchConversationSeatProvider>
   </div>;
  }
- ctx.slots.inject('workdsh.workbench.frame',()=>{
-  const stop=ctx.slots.register({name:'workdsh.workbench.frame'},Frame);
+ ctx.slots.inject('sfwork.workbench.frame',()=>{
+  const stop=ctx.slots.register({name:'sfwork.workbench.frame'},Frame);
   const unsubscribe=ctx.layout.panelInfo.subscribe(()=>{const key=ctx.layout.panelInfo.getSnapshot().activePanelId;if(key&&entries.some(e=>e.mount.panelKey===key))activate(key);else if(key){active=undefined;shortcuts?.setActive(undefined);publish();}});
   return()=>{unsubscribe();stop();};
  });

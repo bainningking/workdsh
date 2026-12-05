@@ -2,7 +2,7 @@
 
 状态：**D02 本地展示基线完成，0.1.0-alpha.12**。主任务 P1-01；后续业务联动未实现。
 
-工作区、会话、新会话、搜索、筛选、创建工作区、工作区菜单、会话菜单和设置全部保留 Harness 官方 Sidebar occupant。WorkDSH 不替换整块 sidebar，也不复制这些行为；通过公开 Slot 增量加入助理、项目、“专家 · 技能 · 连接器”、定时任务、资料库和更多。能力中心保持 WorkBuddy 参考的单入口，内部再分专家、技能、连接器。新任务继续使用原生 Conversation，因此 `/`、`@`、附件、权限、模型和 preset 均由 Harness 处理。
+工作区、会话、新会话、搜索、筛选、创建工作区、工作区菜单、会话菜单和设置全部保留 Harness 官方 Sidebar occupant。SFWork 不替换整块 sidebar，也不复制这些行为；通过公开 Slot 增量加入助理、项目、“专家 · 技能 · 连接器”、定时任务、资料库和更多。能力中心保持 WorkBuddy 参考的单入口，内部再分专家、技能、连接器。新任务继续使用原生 Conversation，因此 `/`、`@`、附件、权限、模型和 preset 均由 Harness 处理。
 
 规范与边界见 [UI 规范](../../../apps/web/docs/ARCHITECTURE.md)、[共享页面契约](../../../apps/web/docs/CONTRACTS.md)、[ADR 0014](../../../apps/web/docs/CONTRACTS.md)。
 

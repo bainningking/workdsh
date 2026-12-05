@@ -1,9 +1,9 @@
 {
-  "name": "workdsh",
+  "name": "sfwork",
   "version": "3.0.0-alpha.1",
   "private": true,
   "type": "module",
-  "description": "WorkDSH planning and plugin workspace",
+  "description": "SFWork planning and plugin workspace",
   "packageManager": "pnpm@10.34.5",
   "engines": {
     "node": "^22.19.0 || >=24.0.0"
@@ -14,8 +14,8 @@
     "check:acceptance": "node scripts/check-acceptance.mjs",
     "check:env": "node scripts/check-environment.mjs",
     "test:planning": "node --test tests/planning/*.test.mjs",
-    "build": "corepack pnpm --filter workdsh-tabular build && corepack pnpm --filter workdsh-contracts build && corepack pnpm --filter workdsh-provider-browser-session build && corepack pnpm --filter workdsh-provider-identity-local build && corepack pnpm --filter workdsh-plugin-audit build && corepack pnpm --filter workdsh-plugin-access build && corepack pnpm --filter workdsh-plugin-skills build && corepack pnpm --filter workdsh-plugin-experts build && corepack pnpm --filter workdsh-plugin-connectors build && corepack pnpm --filter workdsh-plugin-office build && corepack pnpm --filter workdsh-plugin-library build && corepack pnpm --filter workdsh-plugin-projects build && corepack pnpm --filter workdsh-bundle build && corepack pnpm --filter workdsh-plugin-activity build && corepack pnpm --filter workdsh-plugin-workbenches build && corepack pnpm --filter workdsh-plugin-quality-analysis build",
-    "typecheck": "corepack pnpm --filter workdsh-tabular typecheck && corepack pnpm --filter workdsh-provider-browser-session typecheck && corepack pnpm --filter workdsh-contracts typecheck && corepack pnpm --filter workdsh-provider-identity-local typecheck && corepack pnpm --filter workdsh-plugin-audit typecheck && corepack pnpm --filter workdsh-plugin-access typecheck && corepack pnpm --filter workdsh-plugin-skills typecheck && corepack pnpm --filter workdsh-plugin-experts typecheck && corepack pnpm --filter workdsh-plugin-connectors typecheck && corepack pnpm --filter workdsh-plugin-office typecheck && corepack pnpm --filter workdsh-plugin-library typecheck && corepack pnpm --filter workdsh-plugin-projects typecheck && corepack pnpm --filter workdsh-bundle typecheck && corepack pnpm --filter workdsh-plugin-activity typecheck && corepack pnpm --filter workdsh-plugin-workbenches typecheck && corepack pnpm --filter workdsh-plugin-quality-analysis typecheck",
+    "build": "corepack pnpm --filter sfwork-tabular build && corepack pnpm --filter sfwork-contracts build && corepack pnpm --filter sfwork-provider-browser-session build && corepack pnpm --filter sfwork-provider-identity-local build && corepack pnpm --filter sfwork-plugin-audit build && corepack pnpm --filter sfwork-plugin-access build && corepack pnpm --filter sfwork-plugin-skills build && corepack pnpm --filter sfwork-plugin-experts build && corepack pnpm --filter sfwork-plugin-connectors build && corepack pnpm --filter sfwork-plugin-office build && corepack pnpm --filter sfwork-plugin-library build && corepack pnpm --filter sfwork-plugin-projects build && corepack pnpm --filter sfwork-bundle build && corepack pnpm --filter sfwork-plugin-activity build && corepack pnpm --filter sfwork-plugin-workbenches build && corepack pnpm --filter sfwork-plugin-quality-analysis build",
+    "typecheck": "corepack pnpm --filter sfwork-tabular typecheck && corepack pnpm --filter sfwork-provider-browser-session typecheck && corepack pnpm --filter sfwork-contracts typecheck && corepack pnpm --filter sfwork-provider-identity-local typecheck && corepack pnpm --filter sfwork-plugin-audit typecheck && corepack pnpm --filter sfwork-plugin-access typecheck && corepack pnpm --filter sfwork-plugin-skills typecheck && corepack pnpm --filter sfwork-plugin-experts typecheck && corepack pnpm --filter sfwork-plugin-connectors typecheck && corepack pnpm --filter sfwork-plugin-office typecheck && corepack pnpm --filter sfwork-plugin-library typecheck && corepack pnpm --filter sfwork-plugin-projects typecheck && corepack pnpm --filter sfwork-bundle typecheck && corepack pnpm --filter sfwork-plugin-activity typecheck && corepack pnpm --filter sfwork-plugin-workbenches typecheck && corepack pnpm --filter sfwork-plugin-quality-analysis typecheck",
     "probe:install": "node scripts/check-environment.mjs && node scripts/probe-install.mjs",
     "probe:activity": "node scripts/probe-activity.mjs",
     "test:activity": "node --test ../../packages/plugins/activity/tests/*.test.mjs",
@@ -51,11 +51,11 @@
     "probe:connectors": "node scripts/probe-connectors.mjs",
     "probe:headless": "node scripts/probe-headless-interface.mjs",
     "probe:subagent:activation-limit": "node scripts/probe-subagent-activation-limit.mjs",
-    "test:library": "corepack pnpm --filter workdsh-plugin-library test",
+    "test:library": "corepack pnpm --filter sfwork-plugin-library test",
     "probe:library": "node scripts/probe-library-release.mjs",
-    "test:projects": "corepack pnpm --filter workdsh-plugin-projects test",
-    "test:runtime-isolated": "corepack pnpm --filter workdsh-provider-runtime-isolated test",
-    "test:tabular": "corepack pnpm --filter workdsh-tabular test",
+    "test:projects": "corepack pnpm --filter sfwork-plugin-projects test",
+    "test:runtime-isolated": "corepack pnpm --filter sfwork-provider-runtime-isolated test",
+    "test:tabular": "corepack pnpm --filter sfwork-tabular test",
     "test:office:save": "node --test ../../packages/plugins/office/tests/*.test.mjs",
     "test:workbenches": "node --test ../../packages/plugins/workbenches/tests/*.test.mjs",
     "test:quality-analysis": "node --test ../../packages/plugins/quality-analysis/tests/*.test.mjs"

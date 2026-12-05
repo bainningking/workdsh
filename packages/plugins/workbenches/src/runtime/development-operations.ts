@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { defineDomain, type Domain, type DomainFacility } from '@deepseek-ai/dsh-storage-domain';
 import { z } from 'zod';
-import { assertActorContext, type ActorContext, type WorkbenchDevelopmentOperation } from 'workdsh-contracts';
+import { assertActorContext, type ActorContext, type WorkbenchDevelopmentOperation } from 'sfwork-contracts';
 const text = z.string().min(1).max(256);
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 const target = z.object({ hostId: text, installationId: text, profileId: text, harnessVersion: text });
@@ -15,7 +15,7 @@ const operationSchema = z.object({ id: text, revision: text, inputHash: hash, de
 const stateSchema = z.object({ organizationId: text, principalId: text, developmentId: text, operations: z.array(operationSchema) });
 function spec(actor: ActorContext, developmentId: string) {
   const key = createHash('sha256').update(JSON.stringify([actor.organizationId, actor.principalId, developmentId])).digest('hex').slice(0, 40);
-  return defineDomain({ name: `workdsh_dev_ops_${key}`, version: 1, global: { schema: stateSchema,
+  return defineDomain({ name: `sfwork_dev_ops_${key}`, version: 1, global: { schema: stateSchema,
     initial: { organizationId: actor.organizationId, principalId: actor.principalId, developmentId, operations: [] } }, tables: {} });
 }
 type OperationsDomain = Domain<ReturnType<typeof spec>>;

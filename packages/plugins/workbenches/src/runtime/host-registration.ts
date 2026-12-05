@@ -1,4 +1,4 @@
-import { workbenchActivationState, type WorkbenchPackageReceipt, type WorkbenchDescriptor, parseWorkbenchDescriptor } from 'workdsh-contracts';
+import { workbenchActivationState, type WorkbenchPackageReceipt, type WorkbenchDescriptor, parseWorkbenchDescriptor } from 'sfwork-contracts';
 import { WorkbenchRegistry, type WorkbenchRegistrationAuthority } from './registry.js';
 import { resolveWorkbenchLoaderSource, type WorkbenchCallerContext, type WorkbenchLoader, type WorkbenchLoaderSource } from './loader-source.js';
 import type { WorkbenchManifestReader } from './catalog.js';
@@ -113,7 +113,7 @@ export class HostWorkbenchRegistration<Page> {
       };
       this.disposers.add(dispose);
     }
-    try { return caller.effect(() => dispose, 'workdsh.workbench.registration'); }
+    try { return caller.effect(() => dispose, 'sfwork.workbench.registration'); }
     catch (cause) { dispose(); throw cause; }
   }
 }

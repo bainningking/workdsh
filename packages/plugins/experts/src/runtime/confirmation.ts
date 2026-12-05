@@ -1,5 +1,5 @@
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
-import type { ConfirmationProof, ConfirmationRequest } from 'workdsh-contracts';
+import type { ConfirmationProof, ConfirmationRequest } from 'sfwork-contracts';
 import { ExpertsError } from '../domain/values.js';
 
 /**

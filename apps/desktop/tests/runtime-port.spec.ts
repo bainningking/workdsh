@@ -12,7 +12,7 @@ afterEach(async () => {
   await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true })))
 })
 async function home(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'workdsh-port-test-')); roots.push(root); return root
+  const root = await mkdtemp(join(tmpdir(), 'sfwork-port-test-')); roots.push(root); return root
 }
 async function occupied(port = 0): Promise<number> {
   const server = createServer((_request, response) => response.end('unrelated-host-retained')); servers.push(server)
@@ -29,7 +29,7 @@ it('coexists with an existing Host, persists a new origin and reuses it on reope
   if (!first.managed) throw new Error('Expected managed port')
   expect(first.port).not.toBe(existing)
   expect(await (await fetch(`http://127.0.0.1:${existing}`)).text()).toBe('unrelated-host-retained')
-  expect(JSON.parse(await readFile(join(directory, '.workdsh-loopback.json'), 'utf8'))).toEqual({ version: 1, host: '127.0.0.1', port: first.port })
+  expect(JSON.parse(await readFile(join(directory, '.sfwork-loopback.json'), 'utf8'))).toEqual({ version: 1, host: '127.0.0.1', port: first.port })
   expect(load(await readFile(first.patch, 'utf8'))).toEqual([{ id: 'webserver', config: { host: '127.0.0.1', port: first.port } }])
   // A now-free preferred port cannot move an existing Home's browser origin.
   await new Promise<void>((resolve, reject) => servers[0]!.close(error => error ? reject(error) : resolve()))
@@ -41,10 +41,10 @@ it('uses an available preferred port, but refuses to move a saved origin occupie
   await new Promise<void>((resolve, reject) => servers[0]!.close(error => error ? reject(error) : resolve()))
   const selected = await prepareRuntimePort(directory, [], { preferredPort: probe })
   expect(selected.managed && selected.port).toBe(probe)
-  const state = await readFile(join(directory, '.workdsh-loopback.json'), 'utf8')
+  const state = await readFile(join(directory, '.sfwork-loopback.json'), 'utf8')
   await occupied(probe)
   await expect(prepareRuntimePort(directory, [], { preferredPort: 0 })).rejects.toThrow('未切换地址')
-  expect(await readFile(join(directory, '.workdsh-loopback.json'), 'utf8')).toBe(state)
+  expect(await readFile(join(directory, '.sfwork-loopback.json'), 'utf8')).toBe(state)
   expect(await (await fetch(`http://127.0.0.1:${probe}`)).text()).toBe('unrelated-host-retained')
 })
 
@@ -57,19 +57,19 @@ it('gives independent Homes different available ports while both official origin
 })
 
 it('leaves explicit profile/Home/launcher webserver configuration and expressions untouched', async () => {
-  for (const filename of ['profiles/workdsh/cordis.yml', 'profiles/workdsh/cordis.patch.yml', 'cordis.yml', 'cordis.patch.yml', 'explicit.patch.yml']) {
+  for (const filename of ['profiles/sfwork/cordis.yml', 'profiles/sfwork/cordis.patch.yml', 'cordis.yml', 'cordis.patch.yml', 'explicit.patch.yml']) {
     const directory = await home(), file = join(directory, filename)
-    await mkdir(join(directory, 'profiles/workdsh'), { recursive: true })
+    await mkdir(join(directory, 'profiles/sfwork'), { recursive: true })
     const user = '# explicit user config\n- id: webserver\n  config:\n    host: 127.0.0.1\n    port: !!js "throw new Error(\'must-not-evaluate\')"\n'
     await writeFile(file, user)
     expect(await prepareRuntimePort(directory, [file], { preferredPort: 0 })).toEqual({ managed: false })
     expect(await readFile(file, 'utf8')).toBe(user)
-    await expect(readFile(join(directory, '.workdsh-loopback.json'))).rejects.toHaveProperty('code', 'ENOENT')
+    await expect(readFile(join(directory, '.sfwork-loopback.json'))).rejects.toHaveProperty('code', 'ENOENT')
   }
 })
 
 it('rejects invalid saved records without resetting the Home origin', async () => {
-  const directory = await home(), file = join(directory, '.workdsh-loopback.json')
+  const directory = await home(), file = join(directory, '.sfwork-loopback.json')
   for (const state of ['not-json', JSON.stringify({ version: 1, host: '0.0.0.0', port: 3080 }), JSON.stringify({ version: 1, host: '127.0.0.1', port: 0 })]) {
     await writeFile(file, state)
     await expect(prepareRuntimePort(directory, [], { preferredPort: 0 })).rejects.toThrow('未更改原有访问地址')
@@ -89,10 +89,10 @@ it('keeps a legacy Home on its original port and refuses a busy origin before cr
   const directory = await home(), originalPort = await occupied()
   // The caller captured existingHome before prepareProfile created any files.
   await expect(prepareRuntimePort(directory, [], { preferredPort: originalPort, existingHome: true })).rejects.toThrow('未切换地址')
-  await expect(readFile(join(directory, '.workdsh-loopback.json'))).rejects.toHaveProperty('code', 'ENOENT')
+  await expect(readFile(join(directory, '.sfwork-loopback.json'))).rejects.toHaveProperty('code', 'ENOENT')
   expect(await (await fetch(`http://127.0.0.1:${originalPort}`)).text()).toBe('unrelated-host-retained')
   await new Promise<void>((resolve, reject) => servers[0]!.close(error => error ? reject(error) : resolve()))
   const migrated = await prepareRuntimePort(directory, [], { preferredPort: originalPort, existingHome: true })
   expect(migrated.managed && migrated.port).toBe(originalPort)
-  expect(JSON.parse(await readFile(join(directory, '.workdsh-loopback.json'), 'utf8')).port).toBe(originalPort)
+  expect(JSON.parse(await readFile(join(directory, '.sfwork-loopback.json'), 'utf8')).port).toBe(originalPort)
 })

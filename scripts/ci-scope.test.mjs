@@ -40,7 +40,7 @@ for (const extension of ['mjs', 'json', 'd.mts']) {
 }
 
 test('shared and Web-only changes retain their existing delivery scope', () => {
-  for (const path of ['packages/plugins/workbenches/src/client.tsx', 'profiles/shared/workdsh-features.json']) {
+  for (const path of ['packages/plugins/workbenches/src/client.tsx', 'profiles/shared/sfwork-features.json']) {
     assert.deepEqual(scopes([path]), ['web=true', 'desktop=true'])
   }
   assert.deepEqual(scopes(['apps/web/scripts/start-preview.mjs']), ['web=true', 'desktop=false'])

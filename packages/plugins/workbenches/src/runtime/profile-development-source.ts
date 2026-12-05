@@ -6,12 +6,12 @@ import { join, basename } from 'node:path';
 import { createRequire } from 'node:module';
 import type { Context } from '@deepseek-ai/cordis';
 import { getDshRuntimeVersion, type ProfileContext } from '@deepseek-ai/dsh-app-boot';
-import type { IdentityService } from 'workdsh-contracts';
+import type { IdentityService } from 'sfwork-contracts';
 import type { VerifyWorkbenchDevelopmentSource } from './development-service.js';
 import { prepareWorkbenchDevelopmentSource } from './prepare-development-source.js';
 
 async function saveDevelopmentRuntime(directory:string,installationAnchor:string,authorize:()=>void){
- const target=join(directory,'.workdsh-runtime.json'),temporary=target+'.tmp-'+randomUUID();
+ const target=join(directory,'.sfwork-runtime.json'),temporary=target+'.tmp-'+randomUUID();
  authorize();
  try{const entry=await lstat(target);if(!entry.isFile()||entry.isSymbolicLink())throw Error('workbench/source-directory-outside');}
  catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error;}
@@ -26,7 +26,7 @@ async function saveDevelopmentRuntime(directory:string,installationAnchor:string
  * the Agent must implement and validate executable plugin entries. */
 export function createProfileWorkbenchDevelopmentSourceVerifier(ctx: Context): VerifyWorkbenchDevelopmentSource {
   const profile = ctx.get('profileContext') as ProfileContext | undefined;
-  const identity = ctx.get('workdshIdentity') as IdentityService | undefined;
+  const identity = ctx.get('sfworkIdentity') as IdentityService | undefined;
   if (!profile || !identity) throw new Error('workbench/host-services-unavailable');
   const captured = { name: profile.name, dir: profile.dir, home: profile.home, installAnchor: profile.installAnchor };
   return async (actor, development, signal) => {
@@ -49,15 +49,15 @@ export function createProfileWorkbenchDevelopmentSourceVerifier(ctx: Context): V
     const installationAnchor=captured.installAnchor??join(profileDirectory,'package.json');
     let sdkManifest:{name?:string;version?:string};
     try {
-      const manifest=createRequire(installationAnchor).resolve('workdsh-plugin-workbenches/package.json');
+      const manifest=createRequire(installationAnchor).resolve('sfwork-plugin-workbenches/package.json');
       sdkManifest=JSON.parse(await readFile(manifest,'utf8')) as {name?:string;version?:string};
     } catch(cause) { throw new Error('workbench/sdk-package-unavailable',{cause}); }
     authorize();
-    if(sdkManifest.name!=='workdsh-plugin-workbenches'||typeof sdkManifest.version!=='string')throw Error('workbench/sdk-package-unavailable');
-    const root = join(profileDirectory, 'workdsh-workbench-sources');
+    if(sdkManifest.name!=='sfwork-plugin-workbenches'||typeof sdkManifest.version!=='string')throw Error('workbench/sdk-package-unavailable');
+    const root = join(profileDirectory, 'sfwork-workbench-sources');
     await mkdir(root, { recursive: true, mode: 0o700 });
     if (await realpath(root) !== root) throw new Error('workbench/source-directory-outside');
-    const requirements=ctx.get('workdshWorkbenchRequirements') as Pick<WorkbenchRequirementsService,'history'>|undefined;
+    const requirements=ctx.get('sfworkWorkbenchRequirements') as Pick<WorkbenchRequirementsService,'history'>|undefined;
     if(!requirements)throw new Error('workbench/host-services-unavailable');
     const saved=(await requirements.history(development.id,signal)).find(item=>item.id===development.requirementsRevision);
     authorize();
@@ -74,7 +74,7 @@ export function createProfileWorkbenchDevelopmentSourceVerifier(ctx: Context): V
     // Platform metadata is separate from developer source and excluded from the
     // starter package's files allowlist. pnpm may rebuild node_modules freely.
     await saveDevelopmentRuntime(prepared.directory,installationAnchor,authorize);
-    const checkpoint=await checkpointWorkbenchSource(prepared.directory,join(profileDirectory,'workdsh-workbench-source-checkpoints',basename(prepared.directory)),authorize,signal);
+    const checkpoint=await checkpointWorkbenchSource(prepared.directory,join(profileDirectory,'sfwork-workbench-source-checkpoints',basename(prepared.directory)),authorize,signal);
     authorize();
     return Object.freeze({ hostId: development.target.hostId, directory: prepared.directory,
       revision: `source-sha256:${checkpoint.sha256}` });

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 const webRequire = createRequire(new URL('../../../../apps/web/package.json', import.meta.url));
 const runtimeRequire = createRequire(new URL('../../projects/package.json', import.meta.url));
 const { build } = webRequire('esbuild');
-const built = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/import-associations.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'workdsh-contracts': fileURLToPath(new URL('../../../contracts/src/index.ts', import.meta.url)) }, plugins: [{ name: 'official-runtime', setup(builder) { builder.onResolve({ filter: /^(?:@deepseek-ai\/dsh-storage-domain|zod)$/ }, args => ({ path: pathToFileURL(runtimeRequire.resolve(args.path)).href, external: true })); } }] });
+const built = await build({ entryPoints: [fileURLToPath(new URL('../src/runtime/import-associations.ts', import.meta.url))], bundle: true, platform: 'node', format: 'esm', write: false, alias: { 'sfwork-contracts': fileURLToPath(new URL('../../../contracts/src/index.ts', import.meta.url)) }, plugins: [{ name: 'official-runtime', setup(builder) { builder.onResolve({ filter: /^(?:@deepseek-ai\/dsh-storage-domain|zod)$/ }, args => ({ path: pathToFileURL(runtimeRequire.resolve(args.path)).href, external: true })); } }] });
 const { openWorkbenchImportAssociations } = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString('base64')}`);
 const load = async name => import(pathToFileURL(runtimeRequire.resolve(name)).href);
 const { Context } = await load('@deepseek-ai/cordis');
@@ -22,7 +22,7 @@ async function boot(root) { const ctx = new Context(); await ctx.plugin(Storage)
 const target = { hostId: 'host', installationId: 'desktop', profileId: 'default', harnessVersion: '0.2.0-rc.2' };
 
 test('offline import ownership survives cold restart without inventing requirements or installation',async()=>{
- const root=await mkdtemp(join(tmpdir(),'workdsh-import-owner-'));let ctx,store;
+ const root=await mkdtemp(join(tmpdir(),'sfwork-import-owner-'));let ctx,store;
  try{ctx=await boot(root);store=await openWorkbenchImportAssociations(ctx.storageDomain,actor);
  const input={workbenchId:'company.quality',packageName:'quality-plugin',target};
  const first=await store.bind(input,()=>{});assert.equal(first.requirements,undefined);assert.equal(first.installed,undefined);

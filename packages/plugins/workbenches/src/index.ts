@@ -16,11 +16,11 @@ import {mountWorkbenchShortcutsHost} from './runtime/shortcuts-host.js';
 const semver=createRequire(import.meta.url)('semver') as {
   satisfies(version:string,range:string,options:{includePrerelease:boolean}):boolean;
 };
-export const name='workdsh-workbenches';
-export const inject=['profileContext','loader','storageDomain','connection','workdshIdentity','workdshAccess','sessionController','workspaceController','tools'];
+export const name='sfwork-workbenches';
+export const inject=['profileContext','loader','storageDomain','connection','sfworkIdentity','sfworkAccess','sessionController','workspaceController','tools'];
 export async function apply(ctx:Context) {
   const kernel=getDshRuntimeVersion();
-  const isCompatible = (descriptor: import('workdsh-contracts').WorkbenchDescriptor) =>
+  const isCompatible = (descriptor: import('sfwork-contracts').WorkbenchDescriptor) =>
     semver.satisfies('1.0.0',descriptor.hostCompatibility.sdk,{includePrerelease:true}) &&
     semver.satisfies(kernel,descriptor.hostCompatibility.harness,{includePrerelease:true});
   const registration = await mountWorkbenchRegistrationHost<string>(ctx,isCompatible);
@@ -40,5 +40,5 @@ export async function apply(ctx:Context) {
 export type { HostWorkbenchRegistration } from './runtime/host-registration.js';
 
 /** Public authoring types; owned contracts are bundled into the platform archive. */
-export type { WorkbenchDescriptor, WorkbenchPackageReceipt, WorkbenchRequirementsDraft, WorkbenchRequirementsRevision, WorkbenchDevelopmentIndexEntry } from 'workdsh-contracts';
-export type { WorkbenchSystemDefinition, WorkbenchSystemModule } from 'workdsh-contracts';
+export type { WorkbenchDescriptor, WorkbenchPackageReceipt, WorkbenchRequirementsDraft, WorkbenchRequirementsRevision, WorkbenchDevelopmentIndexEntry } from 'sfwork-contracts';
+export type { WorkbenchSystemDefinition, WorkbenchSystemModule } from 'sfwork-contracts';

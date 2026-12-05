@@ -89,7 +89,7 @@ export async function inspectUpgrade(repositoryRoot, version, request = fetch) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const version = process.argv.find(arg => arg.startsWith('--version='))?.slice(10) ?? JSON.parse(await readFile(join(root,'upstream.json'),'utf8')).version;
-  const output = resolve(process.argv.find(arg => arg.startsWith('--output='))?.slice(9) ?? join(root, '.artifacts/workdsh-3.0/kernel-preflight.json'));
+  const output = resolve(process.argv.find(arg => arg.startsWith('--output='))?.slice(9) ?? join(root, '.artifacts/sfwork-3.0/kernel-preflight.json'));
   const report = await inspectUpgrade(root, version);
   report.sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
   await mkdir(dirname(output), { recursive: true });

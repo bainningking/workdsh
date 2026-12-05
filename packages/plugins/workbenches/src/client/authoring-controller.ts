@@ -1,4 +1,4 @@
-import type { WorkbenchRequirementsRevision } from 'workdsh-contracts';
+import type { WorkbenchRequirementsRevision } from 'sfwork-contracts';
 import type { createWorkbenchDevelopmentClient } from './development-client.js';
 import { createWorkbenchDevelopmentInstruction } from './development-instruction.js';
 

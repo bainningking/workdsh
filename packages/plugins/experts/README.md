@@ -1,8 +1,8 @@
-# WorkDSH 专家插件 / Experts plugin
+# SFWork 专家插件 / Experts plugin
 
-一个插件管理多个专家与专家团配置。当前源码候选为 `workdsh-plugin-experts@0.1.0-alpha.8`，精确锁定 **DeepSeek Harness 0.2.0-rc.2 / Cordis 4.0.4**；实际构建、安装与运行范围见[验收要求](../../../apps/web/docs/ACCEPTANCE.md)，旧探针和已发布安装包不能证明本轮候选已验收。
+一个插件管理多个专家与专家团配置。当前源码候选为 `sfwork-plugin-experts@0.1.0-alpha.8`，精确锁定 **DeepSeek Harness 0.2.0-rc.2 / Cordis 4.0.4**；实际构建、安装与运行范围见[验收要求](../../../apps/web/docs/ACCEPTANCE.md)，旧探针和已发布安装包不能证明本轮候选已验收。
 
-WorkDSH manages authored expert assets and immutable revisions. Team execution, messaging, tasks and the Web team panel use the official DSH Agent Teams plugins.
+SFWork manages authored expert assets and immutable revisions. Team execution, messaging, tasks and the Web team panel use the official DSH Agent Teams plugins.
 
 ## 专家资产与官方团队执行
 
@@ -25,15 +25,15 @@ WorkDSH manages authored expert assets and immutable revisions. Team execution, 
 
 启用 Team 时，按官方 Profile 组合停用旧 `subagent`、`subagent_fork` 及旧控制工具。默认成员创建上限为 16。九项工具为 `spawn_teammate`、`send_message`、`list_agents`、`wait_agent`、`interrupt_agent`、`team_task_create`、`team_task_list`、`team_task_get`、`team_task_update`。
 
-WorkDSH 的必需组合仍包含 identity-local、audit、access、skills、experts；可选 bundle 提供工作台导航，activity 仅显示个人工作动态。各包通过官方 Loader/Profile 和公开服务注入装配；无自建 Agent loop、消息邮箱、团队执行表或插件加载器。
+SFWork 的必需组合仍包含 identity-local、audit、access、skills、experts；可选 bundle 提供工作台导航，activity 仅显示个人工作动态。各包通过官方 Loader/Profile 和公开服务注入装配；无自建 Agent loop、消息邮箱、团队执行表或插件加载器。
 
 ## 旧版迁移边界
 
-已删除自建 `TeamRunsManager`、SOP 运行状态机、`workdsh_expert_team_*` 工具及 `workdsh-expert` 委派 provider。构建前清理 `dist`，防止旧执行器残留在新安装包里。
+已删除自建 `TeamRunsManager`、SOP 运行状态机、`sfwork_expert_team_*` 工具及 `sfwork-expert` 委派 provider。构建前清理 `dist`，防止旧执行器残留在新安装包里。
 
 用户的专家、技能、发布修订、文件和旧任务历史保留。旧版委派子任务不再续跑旧调度器，应从专家团重新召唤官方 Team 任务。旧团队运行表不会转写成伪造的官方执行记录。团队配置仍可复用，不要求重建用户作品。
 
-原 WorkBuddy 规范与许可证归属保留在资源目录；平台适配说明维护在 `resources/skills/workdsh-expert-manager/references/authoring-api.md`，团队运行指引维护在 `runtime/team-lead.md`。
+原 WorkBuddy 规范与许可证归属保留在资源目录；平台适配说明维护在 `resources/skills/sfwork-expert-manager/references/authoring-api.md`，团队运行指引维护在 `runtime/team-lead.md`。
 
 ## 构建与验证
 
@@ -66,13 +66,13 @@ corepack pnpm probe:experts:team:real
 当前源码依赖 DSH 0.2.0-rc.2 / Cordis 4.0.4，应使用同一次构建产出的配套 tgz；不要把旧 Release 的安装包当作已含本次升级。先在独立 Profile 验证，再部署实际使用的 Profile：
 
 ```sh
-dsh --profile workdsh --from-default-profile web --dump-config
-dsh plugin --profile workdsh add /absolute/path/release/workdsh-provider-identity-local-0.1.0-alpha.6.tgz \
-  /absolute/path/release/workdsh-plugin-audit-0.1.0-alpha.5.tgz \
-  /absolute/path/release/workdsh-plugin-access-0.1.0-alpha.6.tgz \
-  /absolute/path/release/workdsh-plugin-skills-0.1.0-alpha.32.tgz \
-  /absolute/path/release/workdsh-plugin-experts-0.1.0-alpha.8.tgz
-dsh --profile workdsh
+dsh --profile sfwork --from-default-profile web --dump-config
+dsh plugin --profile sfwork add /absolute/path/release/sfwork-provider-identity-local-0.1.0-alpha.6.tgz \
+  /absolute/path/release/sfwork-plugin-audit-0.1.0-alpha.5.tgz \
+  /absolute/path/release/sfwork-plugin-access-0.1.0-alpha.6.tgz \
+  /absolute/path/release/sfwork-plugin-skills-0.1.0-alpha.32.tgz \
+  /absolute/path/release/sfwork-plugin-experts-0.1.0-alpha.8.tgz
+dsh --profile sfwork
 ```
 
 在专家入口保存、校验、预览并确认发布，然后召唤。示例只填入原生草稿，发送后才执行；模型与账号在 Harness 中配置。

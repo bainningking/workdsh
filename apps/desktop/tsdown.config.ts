@@ -1,8 +1,8 @@
 import { defineConfig } from 'tsdown'
 
-// Installers ship this Electron carrier and the bundled WorkDSH Profile only.
+// Installers ship this Electron carrier and the bundled SFWork Profile only.
 export default defineConfig([{
-  entry: { 'workdsh-main': 'src/workdsh-main.ts' },
+  entry: { 'sfwork-main': 'src/sfwork-main.ts' },
   outDir: 'lib',
   format: 'esm',
   platform: 'node',

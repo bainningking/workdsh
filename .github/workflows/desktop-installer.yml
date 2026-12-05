@@ -25,21 +25,21 @@ jobs:
         run: |
           mkdir -p .artifacts/deployment
           printf '%s' '{"enterprise":{"backendUrl":"http://100.117.65.62:18890"}}' > .artifacts/deployment/config.json
-          echo "WORKDSH_DEPLOYMENT_CONFIG=$PWD/.artifacts/deployment/config.json" >> "$GITHUB_ENV"
+          echo "SFWORK_DEPLOYMENT_CONFIG=$PWD/.artifacts/deployment/config.json" >> "$GITHUB_ENV"
       - run: corepack yarn release:pack
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: Verify bundled runtime resolves its dependencies
         shell: bash
         run: |
-          P=$(find apps/desktop/dist -type d -path "*workdsh-runtime/profiles/workdsh" | head -1)
+          P=$(find apps/desktop/dist -type d -path "*sfwork-runtime/profiles/sfwork" | head -1)
           test -n "$P" || { echo "profile missing"; exit 1; }
           test -f "$P/node_modules/@deepseek-ai/cosmokit/package.json" || { echo "cosmokit not hoisted"; exit 1; }
-          test -f "$P/node_modules/workdsh-enterprise-connection/package.json" || { echo "enterprise plugin not bundled"; exit 1; }
+          test -f "$P/node_modules/sfwork-enterprise-connection/package.json" || { echo "enterprise plugin not bundled"; exit 1; }
           node "$P/node_modules/@deepseek-ai/dsh/lib/bin.js" --version
       - uses: actions/upload-artifact@v4
         with:
-          name: workdsh-windows
+          name: sfwork-windows
           path: apps/desktop/dist/**/*.exe
       - uses: softprops/action-gh-release@v2
         with:

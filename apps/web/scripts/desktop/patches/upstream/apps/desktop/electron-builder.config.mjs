@@ -31,10 +31,10 @@ export function createElectronBuilderConfig(
   const resolvedArch = env.DSH_DESKTOP_TARGET_ARCH ?? hostArch
   const packagesMacOS = targetPlatform === 'darwin' || (targetPlatform === undefined && hostPlatform === 'darwin')
   const packagesWindows = targetPlatform === 'win32'
-  // WORKDSH TEST PATCH: unsigned local test builds skip Developer ID signing and notarization.
-  const workdshUnsigned = env.WORKDSH_DESKTOP_UNSIGNED === '1'
-  const macOSSigning = packagesMacOS && !workdshUnsigned ? resolveMacOSSigningEnvironment(env) : undefined
-  if (packagesMacOS && !workdshUnsigned) resolveMacOSNotarizationEnvironment(env)
+  // SFWORK TEST PATCH: unsigned local test builds skip Developer ID signing and notarization.
+  const sfworkUnsigned = env.SFWORK_DESKTOP_UNSIGNED === '1'
+  const macOSSigning = packagesMacOS && !sfworkUnsigned ? resolveMacOSSigningEnvironment(env) : undefined
+  if (packagesMacOS && !sfworkUnsigned) resolveMacOSNotarizationEnvironment(env)
   const windowsSigner = packagesWindows
     ? createWindowsTokenSigner({
         certificateFile: env.DSH_DESKTOP_WINDOWS_CER_FILE,
@@ -50,9 +50,9 @@ export function createElectronBuilderConfig(
   const buildPaths = desktopTargetBuildPaths(update.target)
   return {
     appId,
-    // WORKDSH TEST PATCH: WorkDSH product branding.
-    productName: 'WorkDSH',
-    artifactName: 'workdsh-${version}-${os}-${arch}.${ext}',
+    // SFWORK TEST PATCH: SFWork product branding.
+    productName: 'SFWork',
+    artifactName: 'sfwork-${version}-${os}-${arch}.${ext}',
     directories: { output: buildPaths.artifacts },
     asar: true,
     files: [
@@ -67,25 +67,25 @@ export function createElectronBuilderConfig(
     ],
     mac: {
       category: 'public.app-category.developer-tools',
-      // WORKDSH TEST PATCH: WorkDSH branded application icon.
-      icon: fileURLToPath(new URL('./workdsh-icon.icns', import.meta.url)),
-      identity: workdshUnsigned ? null : macOSSigning?.signingIdentity,
-      forceCodeSigning: !workdshUnsigned,
+      // SFWORK TEST PATCH: SFWork branded application icon.
+      icon: fileURLToPath(new URL('./sfwork-icon.icns', import.meta.url)),
+      identity: sfworkUnsigned ? null : macOSSigning?.signingIdentity,
+      forceCodeSigning: !sfworkUnsigned,
       hardenedRuntime: true,
-      notarize: !workdshUnsigned,
+      notarize: !sfworkUnsigned,
       target: ['dmg', 'zip'],
     },
     dmg: {
-      sign: !workdshUnsigned,
+      sign: !sfworkUnsigned,
       writeUpdateInfo: false,
     },
     afterSign: context => {
       if (context.electronPlatformName !== 'darwin') return
-      if (workdshUnsigned) return
+      if (sfworkUnsigned) return
       verifyMacOSSignatureAfterSign(context, macOSSigning ?? resolveMacOSSigningEnvironment(env))
     },
     artifactBuildCompleted: artifact => {
-      if (workdshUnsigned) return
+      if (sfworkUnsigned) return
       if (!artifact.file.endsWith('.dmg')) return
       return notarizeMacOSDiskImageArtifact(
         artifact,

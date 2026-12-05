@@ -27,15 +27,15 @@ import { resolveDesktopTargetBuildPaths } from './desktop-build-paths.mjs'
 
 const DSH_PACKAGE = '@deepseek-ai/dsh'
 const ROOT_PACKAGES = [DSH_PACKAGE, DESKTOP_HOST_PACKAGE] as const
-// WORKDSH TEST PATCH: preseed the WorkDSH profile layers beside the official roots.
-const WORKDSH_ROOT_PACKAGES = [
-  'workdsh-bundle',
-  'workdsh-plugin-skills',
-  'workdsh-plugin-access',
-  'workdsh-plugin-audit',
-  'workdsh-plugin-experts',
-  'workdsh-provider-identity-local',
-  'workdsh-plugin-office',
+// SFWORK TEST PATCH: preseed the SFWork profile layers beside the official roots.
+const SFWORK_ROOT_PACKAGES = [
+  'sfwork-bundle',
+  'sfwork-plugin-skills',
+  'sfwork-plugin-access',
+  'sfwork-plugin-audit',
+  'sfwork-plugin-experts',
+  'sfwork-provider-identity-local',
+  'sfwork-plugin-office',
 ] as const
 const APP_ROOT = resolve(import.meta.dirname, '..')
 const REPOSITORY_ROOT = resolve(APP_ROOT, '..', '..')
@@ -60,7 +60,7 @@ function dependencyNames(manifest: Readonly<Record<string, unknown>>, section: s
 
 /**
  * Select the complete available first-party dependency closures rooted at dsh, its private Host,
- * and the WORKDSH TEST PATCH WorkDSH layers.
+ * and the SFWORK TEST PATCH SFWork layers.
  * @param available - Packed packages indexed by package name.
  * @returns Selected packages sorted by name.
  */
@@ -85,7 +85,7 @@ export function selectDesktopPackageClosure(
       if (available.has(dependency)) visit(dependency)
     }
   }
-  for (const name of [...ROOT_PACKAGES, ...WORKDSH_ROOT_PACKAGES]) {
+  for (const name of [...ROOT_PACKAGES, ...SFWORK_ROOT_PACKAGES]) {
     if (!available.has(name)) throw new Error(`desktop package set: packed inputs omit ${name}`)
     visit(name)
   }
@@ -169,7 +169,7 @@ function main(): void {
     buildPaths.packedDsh,
     buildPaths.packedVendor,
     buildPaths.packedLandlock,
-    buildPaths.packedWorkdsh,
+    buildPaths.packedSfwork,
   ]
   const { values } = parseArgs({
     options: { from: { type: 'string', multiple: true }, out: { type: 'string' } },

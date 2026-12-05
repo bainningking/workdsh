@@ -9,18 +9,18 @@ const fixture = resolve(root, 'examples/remote-probe');
 const evidence = resolve(root, '.artifacts');
 mkdirSync(evidence, { recursive: true });
 const model = new WorkspaceAnalyzer({ root: fixture, faces: ['host'] }).analyze();
-writeFileSync(resolve(evidence, 'workdsh-typert-model.json'), JSON.stringify(model, null, 2));
+writeFileSync(resolve(evidence, 'sfwork-typert-model.json'), JSON.stringify(model, null, 2));
 let artifacts;
 try {
-  artifacts = new WorkspaceTypertGenerator(fixture).generate(['workdsh-remote-probe-fixture'], ['host']);
+  artifacts = new WorkspaceTypertGenerator(fixture).generate(['sfwork-remote-probe-fixture'], ['host']);
   assert.equal(artifacts.length, 1, 'generator must discover exactly one fixture');
   assert.ok(artifacts[0].remote, 'generator must discover Remote methods');
 } catch (error) {
-  writeFileSync(resolve(evidence, 'workdsh-typert-error.txt'), String(error));
+  writeFileSync(resolve(evidence, 'sfwork-typert-error.txt'), String(error));
   throw error; // A known gap remains a failing gate, never a simulated pass.
 }
 for (const artifact of artifacts) {
-  assert.ok(artifact.remote, 'WorkDSH must publish generated Remote descriptors');
+  assert.ok(artifact.remote, 'SFWork must publish generated Remote descriptors');
   const out = resolve(artifact.packageRoot, 'lib');
   mkdirSync(out, { recursive: true });
   for (const [name, content] of Object.entries({
@@ -31,4 +31,4 @@ for (const artifact of artifacts) {
     'typert.remote-client.d.ts.map': artifact.remote.dtsMap,
   })) writeFileSync(resolve(out, name), content);
 }
-console.log('PASS: official generator emitted WorkDSH Host and Remote Client artifacts');
+console.log('PASS: official generator emitted SFWork Host and Remote Client artifacts');

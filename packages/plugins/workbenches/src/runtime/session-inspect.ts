@@ -11,7 +11,7 @@ import type { SessionInspection } from '@deepseek-ai/dsh-session-persistence';
  * bridge exists for non-personal organizations.
  */
 export async function inspectSession(ctx: Context, sessionId: string, signal?: AbortSignal): Promise<SessionInspection> {
-  const protectedSessions = ctx.get('workdshSessionAccess') as
+  const protectedSessions = ctx.get('sfworkSessionAccess') as
     { inspect(id: string, signal?: AbortSignal): Promise<SessionInspection> } | undefined;
   if (protectedSessions) return protectedSessions.inspect(sessionId, signal);
   const handle = await ctx.sessionPersistence.open(

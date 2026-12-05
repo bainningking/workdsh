@@ -8,7 +8,7 @@ const roots: string[] = []
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }) })
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'desktop-profile-')); roots.push(root)
-  const source = join(root, 'bundle', 'profiles', 'workdsh'), home = join(root, 'home')
+  const source = join(root, 'bundle', 'profiles', 'sfwork'), home = join(root, 'home')
   mkdirSync(join(source, 'node_modules/@deepseek-ai/dsh/lib'), { recursive: true })
   mkdirSync(join(source, 'node_modules/pnpm/bin'), { recursive: true })
   writeFileSync(join(source, 'node_modules/@deepseek-ai/dsh/package.json'), JSON.stringify({ version: '0.2.0-rc.2' }))
@@ -18,7 +18,7 @@ function fixture() {
   writeFileSync(join(source, 'node_modules/@deepseek-ai/dsh-app-boot/lib/index.js'), '')
   writeFileSync(join(source, 'node_modules/pnpm/bin/pnpm.cjs'), '')
   writeFileSync(join(source, 'node_modules/pnpm/package.json'), JSON.stringify({ name: 'pnpm', version: '11.7.0' }))
-  const base = { packageManager: 'pnpm@11.7.0', dependencies: { '@deepseek-ai/dsh': '0.2.0-rc.2', 'workdsh-plugin-skills': '1.0.0' }, dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'workdsh-plugin-skills'] } } }
+  const base = { packageManager: 'pnpm@11.7.0', dependencies: { '@deepseek-ai/dsh': '0.2.0-rc.2', 'sfwork-plugin-skills': '1.0.0' }, dsh: { profile: { bundles: ['@deepseek-ai/dsh-base', 'sfwork-plugin-skills'] } } }
   writeFileSync(join(source, 'package.json'), JSON.stringify(base))
   writeFileSync(join(source, 'profile-installation.json'), JSON.stringify(base))
   return { root, source, home, base }
@@ -36,7 +36,7 @@ it('uses official installation anchoring without a shared writable module symlin
   expect(readFileSync(manifest, 'utf8')).toBe(JSON.stringify(user))
   expect(readFileSync(lock, 'utf8')).toBe('user lock')
   expect(readFileSync(join(first.profile, 'cordis.patch.yml'), 'utf8')).toContain('user configuration')
-  base.dependencies['workdsh-plugin-skills'] = '1.0.1'; writeFileSync(join(source, 'package.json'), JSON.stringify(base))
+  base.dependencies['sfwork-plugin-skills'] = '1.0.1'; writeFileSync(join(source, 'package.json'), JSON.stringify(base))
   expect(materializeRuntimeProfile(source, home).changed).toBe(false)
   expect(JSON.parse(readFileSync(manifest, 'utf8')).dependencies).toEqual({ 'user-plugin': 'file:custom.tgz' })
   markProfileUpdated(source, first.profile)
@@ -49,19 +49,19 @@ it('isolates account/backend directories, device records and credential/skill en
   expect(enterpriseSpace(root, 'https://company.test', actor).deviceId).toBe(a.deviceId)
   expect(enterpriseSpace(root, 'https://other.test', actor).root).not.toBe(a.root)
   expect(enterpriseSpace(root, 'https://company.test', { ...actor, id: 'B' }).root).not.toBe(a.root)
-  const env = enterpriseEnvironment(a.root, '/runtime/node', { PATH: '/usr/bin', DEEPSEEK_API_KEY: 'personal', DSH_AGENTS_HOME: '/personal/skills', NODE_OPTIONS: '--inspect', WORKDSH_SERVICE_KEY: 'server' })
-  expect(env.DEEPSEEK_API_KEY).toBeUndefined(); expect(env.WORKDSH_SERVICE_KEY).toBeUndefined(); expect(env.NODE_OPTIONS).toBeUndefined()
+  const env = enterpriseEnvironment(a.root, '/runtime/node', { PATH: '/usr/bin', DEEPSEEK_API_KEY: 'personal', DSH_AGENTS_HOME: '/personal/skills', NODE_OPTIONS: '--inspect', SFWORK_SERVICE_KEY: 'server' })
+  expect(env.DEEPSEEK_API_KEY).toBeUndefined(); expect(env.SFWORK_SERVICE_KEY).toBeUndefined(); expect(env.NODE_OPTIONS).toBeUndefined()
   expect(env.DSH_AGENTS_HOME).toBe(join(a.root, 'agents')); expect(env.HOME).toBe(join(a.root, 'home'))
   const bridge = desktopEnterprisePatch(a.home, { url: 'http://127.0.0.1:12345', key: 'capability', close: async () => {} }, actor, 'https://company.test', a.deviceId)
-  expect(readFileSync(bridge.patch, 'utf8')).toContain('workdsh-provider-identity-enterprise/desktop')
-  expect(readFileSync(bridge.patch, 'utf8')).not.toContain('id: workdsh-identity-enterprise\n  disabled: true')
+  expect(readFileSync(bridge.patch, 'utf8')).toContain('sfwork-provider-identity-enterprise/desktop')
+  expect(readFileSync(bridge.patch, 'utf8')).not.toContain('id: sfwork-identity-enterprise\n  disabled: true')
   expect(readFileSync(bridge.patch, 'utf8')).not.toContain('capability')
   expect(JSON.parse(readFileSync(bridge.authFile, 'utf8')).principalId).toBe('A')
 })
 it('delegates startup and plugin installation to official runCli using one packaged Node and pnpm', () => {
   const { source, home } = fixture(); materializeRuntimeProfile(source, home)
   const launcher = readFileSync(officialLauncher(source, home, '/runtime/node', join(source, 'node_modules/pnpm/bin/pnpm.cjs')), 'utf8')
-  expect(launcher).toContain('runCli({ manageDesktopProfile: true, packageManager:'); expect(launcher).toContain('.workdsh-package-manager.mjs'); expect(readFileSync(join(home, '.workdsh-package-manager.mjs'), 'utf8')).toContain(JSON.stringify(join(source, 'node_modules/pnpm/bin/pnpm.cjs')))
+  expect(launcher).toContain('runCli({ manageDesktopProfile: true, packageManager:'); expect(launcher).toContain('.sfwork-package-manager.mjs'); expect(readFileSync(join(home, '.sfwork-package-manager.mjs'), 'utf8')).toContain(JSON.stringify(join(source, 'node_modules/pnpm/bin/pnpm.cjs')))
   expect(launcher).not.toContain('token'); expect(launcher).not.toContain('createHost')
   const host = readFileSync(officialHostLauncher(source, home, '/runtime/node', join(source, 'node_modules/pnpm/bin/pnpm.cjs'), ['/user/patch.yml']), 'utf8')
   expect(host).toContain('runProfile({ environment: loadLayeredEnv')
@@ -103,7 +103,7 @@ it('retries a failed version-policy installation after restart until official in
 it('migrates an unchanged platform package manager and retains a pending install until success', () => {
   const { source, home, base } = fixture()
   const { profile } = materializeRuntimeProfile(source, home)
-  const manifest = join(profile, 'package.json'), state = join(profile, '.workdsh-desktop-base.json')
+  const manifest = join(profile, 'package.json'), state = join(profile, '.sfwork-desktop-base.json')
   const user = JSON.parse(readFileSync(manifest, 'utf8'))
   user.dependencies['user-plugin'] = 'file:custom.tgz'
   writeFileSync(manifest, JSON.stringify(user))

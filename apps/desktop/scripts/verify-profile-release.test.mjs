@@ -8,16 +8,16 @@ import { tmpdir } from 'node:os'
 import { dirname, delimiter, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { DSH_VERSION } from './runtime-version.mjs'
-import { ENTERPRISE_PACKAGES, PACKAGE_DIRECTORIES, PRODUCT_PACKAGES, RELEASE_PACKAGES } from './workdsh-package-boundary.mjs'
+import { ENTERPRISE_PACKAGES, PACKAGE_DIRECTORIES, PRODUCT_PACKAGES, RELEASE_PACKAGES } from './sfwork-package-boundary.mjs'
 
 test('release bootstrap installs dependencies before loading package validators', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'workdsh clean release '))
+  const directory = mkdtempSync(join(tmpdir(), 'sfwork clean release '))
   const root = fileURLToPath(new URL('../../..', import.meta.url))
   try {
     for (const relative of [
       'scripts/package-desktop-release.mjs',
       'apps/desktop/scripts/runtime-version.mjs',
-      'apps/desktop/scripts/workdsh-package-boundary.mjs',
+      'apps/desktop/scripts/sfwork-package-boundary.mjs',
       'apps/desktop/scripts/verify-profile-release.mjs',
       'upstream.json',
     ]) {
@@ -29,11 +29,11 @@ test('release bootstrap installs dependencies before loading package validators'
     mkdirSync(shimDirectory)
     const marker = join(directory, 'install-args.json')
     const worker = join(directory, 'corepack-worker.mjs')
-    writeFileSync(worker, "import { writeFileSync } from 'node:fs'; writeFileSync(process.env.WORKDSH_TEST_MARKER, JSON.stringify(process.argv.slice(2))); process.exit(42)\n")
+    writeFileSync(worker, "import { writeFileSync } from 'node:fs'; writeFileSync(process.env.SFWORK_TEST_MARKER, JSON.stringify(process.argv.slice(2))); process.exit(42)\n")
     const shim = join(shimDirectory, process.platform === 'win32' ? 'corepack.cmd' : 'corepack')
     writeFileSync(shim, process.platform === 'win32'
-      ? '@"%WORKDSH_TEST_NODE%" "%WORKDSH_TEST_COREPACK%" %*\r\n'
-      : '#!/bin/sh\nexec "$WORKDSH_TEST_NODE" "$WORKDSH_TEST_COREPACK" "$@"\n')
+      ? '@"%SFWORK_TEST_NODE%" "%SFWORK_TEST_COREPACK%" %*\r\n'
+      : '#!/bin/sh\nexec "$SFWORK_TEST_NODE" "$SFWORK_TEST_COREPACK" "$@"\n')
     if (process.platform !== 'win32') chmodSync(shim, 0o755)
     const preload = join(directory, 'test-platform.mjs')
     writeFileSync(preload, "if (process.platform === 'linux') Object.defineProperty(process, 'platform', { value: 'darwin' })\n")
@@ -44,9 +44,9 @@ test('release bootstrap installs dependencies before loading package validators'
       env: {
         ...process.env,
         PATH: `${shimDirectory}${delimiter}${process.env.PATH ?? ''}`,
-        WORKDSH_TEST_NODE: process.execPath,
-        WORKDSH_TEST_COREPACK: worker,
-        WORKDSH_TEST_MARKER: marker,
+        SFWORK_TEST_NODE: process.execPath,
+        SFWORK_TEST_COREPACK: worker,
+        SFWORK_TEST_MARKER: marker,
       },
     })
     assert.ifError(result.error)
@@ -55,14 +55,14 @@ test('release bootstrap installs dependencies before loading package validators'
   } finally { rmSync(directory, { recursive: true, force: true }) }
 })
 
-test('accepts a WorkDSH release aligned with the pinned DSH runtime', () => {
+test('accepts a SFWork release aligned with the pinned DSH runtime', () => {
   assert.doesNotThrow(() => verifyProfileRelease({
     harness: DSH_VERSION,
     runtimeOverrides: { '@deepseek-ai/dsh': DSH_VERSION, 'other-package': '1.0.0' },
   }, DSH_VERSION))
 })
 
-test('rejects an older WorkDSH release instead of relabeling its compatibility', () => {
+test('rejects an older SFWork release instead of relabeling its compatibility', () => {
   assert.throws(() => verifyProfileRelease({ harness: 'obsolete-dsh-version' }, DSH_VERSION), /targets DSH/)
   assert.throws(() => verifyProfileRelease({
     harness: DSH_VERSION,
@@ -70,26 +70,26 @@ test('rejects an older WorkDSH release instead of relabeling its compatibility',
   }, DSH_VERSION), /overrides @deepseek-ai\/dsh-agent/)
 })
 
-test('rejects a WorkDSH package built against another DSH version', () => {
+test('rejects a SFWork package built against another DSH version', () => {
   assert.doesNotThrow(() => verifyPackageDshReferences({
-    name: 'workdsh-plugin-experts',
+    name: 'sfwork-plugin-experts',
     peerDependencies: { '@deepseek-ai/dsh-agent': DSH_VERSION },
   }, DSH_VERSION))
   assert.throws(() => verifyPackageDshReferences({
-    name: 'workdsh-plugin-experts',
+    name: 'sfwork-plugin-experts',
     peerDependencies: { '@deepseek-ai/dsh-agent': '0.1.6-alpha.1' },
-  }, DSH_VERSION), /workdsh-plugin-experts references @deepseek-ai\/dsh-agent/)
+  }, DSH_VERSION), /sfwork-plugin-experts references @deepseek-ai\/dsh-agent/)
 })
 
 test('requires release package changes to be reviewed before Desktop bundles them', () => {
   assert.doesNotThrow(() => verifyProfileRelease({
     harness: DSH_VERSION,
-    packages: [{ name: 'workdsh-plugin-experts' }],
-  }, DSH_VERSION, ['workdsh-plugin-experts']))
+    packages: [{ name: 'sfwork-plugin-experts' }],
+  }, DSH_VERSION, ['sfwork-plugin-experts']))
   assert.throws(() => verifyProfileRelease({
     harness: DSH_VERSION,
-    packages: [{ name: 'workdsh-plugin-experts' }, { name: 'new-plugin' }],
-  }, DSH_VERSION, ['workdsh-plugin-experts']), /package set changed/)
+    packages: [{ name: 'sfwork-plugin-experts' }, { name: 'new-plugin' }],
+  }, DSH_VERSION, ['sfwork-plugin-experts']), /package set changed/)
 })
 
 function defaultProfile() {
@@ -101,11 +101,11 @@ function defaultProfile() {
 }
 
 test('Desktop ships the workbench platform with its default features and keeps business and enterprise plugins external', () => {
-  assert.deepEqual(PRODUCT_PACKAGES, ['workdsh-plugin-connectors', 'workdsh-plugin-experts', 'workdsh-plugin-library', 'workdsh-plugin-projects', 'workdsh-plugin-skills', 'workdsh-plugin-workbenches'])
-  assert.deepEqual(ENTERPRISE_PACKAGES, ['workdsh-provider-identity-enterprise', 'workdsh-plugin-enterprise-collaboration', 'workdsh-enterprise-connection'])
+  assert.deepEqual(PRODUCT_PACKAGES, ['sfwork-plugin-connectors', 'sfwork-plugin-experts', 'sfwork-plugin-library', 'sfwork-plugin-projects', 'sfwork-plugin-skills', 'sfwork-plugin-workbenches'])
+  assert.deepEqual(ENTERPRISE_PACKAGES, ['sfwork-provider-identity-enterprise', 'sfwork-plugin-enterprise-collaboration', 'sfwork-enterprise-connection'])
   assert.equal(RELEASE_PACKAGES.length, 13)
   assert.doesNotThrow(() => verifyDefaultProfile(defaultProfile()))
-  for (const name of ['workdsh-plugin-office', 'workdsh-plugin-notifications', 'workdsh-plugin-quality-analysis', ...ENTERPRISE_PACKAGES]) {
+  for (const name of ['sfwork-plugin-office', 'sfwork-plugin-notifications', 'sfwork-plugin-quality-analysis', ...ENTERPRISE_PACKAGES]) {
     const profile = defaultProfile()
     profile.optionalDependencies[name] = 'file:../external.tgz'
     assert.throws(() => verifyDefaultProfile(profile), /owned dependency closure changed/)
@@ -117,11 +117,11 @@ test('Desktop archives close every declared owned runtime dependency and include
   for (const name of RELEASE_PACKAGES) {
     const manifest = JSON.parse(readFileSync(join(desktop, PACKAGE_DIRECTORIES[name], 'package.json'), 'utf8'))
     assert.equal(manifest.name, name)
-    for (const dependency of Object.keys(requiredRuntimeDependencies(manifest)).filter(name => name.startsWith('workdsh-'))) {
+    for (const dependency of Object.keys(requiredRuntimeDependencies(manifest)).filter(name => name.startsWith('sfwork-'))) {
       assert.ok(RELEASE_PACKAGES.includes(dependency), `${name} requires an unshipped owned package: ${dependency}`)
     }
   }
-  const sdk = JSON.parse(readFileSync(join(desktop, PACKAGE_DIRECTORIES['workdsh-plugin-workbenches'], 'package.json'), 'utf8'))
+  const sdk = JSON.parse(readFileSync(join(desktop, PACKAGE_DIRECTORIES['sfwork-plugin-workbenches'], 'package.json'), 'utf8'))
   assert.equal(sdk.exports['./delivery'], './scripts/run-delivery.mjs')
   assert.equal(sdk.exports['./startup-check'], './scripts/check-startup.mjs')
   assert.ok(sdk.files.includes('scripts/run-delivery.mjs'))
@@ -136,9 +136,9 @@ test('enterprise delivery cannot activate or expose enterprise identity in the d
   exposed.dependencies[ENTERPRISE_PACKAGES[0]] = exposed.optionalDependencies[ENTERPRISE_PACKAGES[0]]
   delete exposed.optionalDependencies[ENTERPRISE_PACKAGES[0]]
   assert.throws(() => verifyDefaultProfile(exposed), /direct features changed/)
-  assert.doesNotThrow(() => verifyDefaultComposition('- id: workdsh-identity-local\n  name: workdsh-provider-identity-local\n'))
-  assert.throws(() => verifyDefaultComposition('- insert:\n    - id: workdsh-identity-enterprise\n      name: workdsh-provider-identity-enterprise\n'), /active in the default personal composition/)
-  assert.throws(() => verifyDefaultComposition('- name: workdsh-provider-identity-enterprise/desktop\n'), /active in the default personal composition/)
+  assert.doesNotThrow(() => verifyDefaultComposition('- id: sfwork-identity-local\n  name: sfwork-provider-identity-local\n'))
+  assert.throws(() => verifyDefaultComposition('- insert:\n    - id: sfwork-identity-enterprise\n      name: sfwork-provider-identity-enterprise\n'), /active in the default personal composition/)
+  assert.throws(() => verifyDefaultComposition('- name: sfwork-provider-identity-enterprise/desktop\n'), /active in the default personal composition/)
 })
 
 test('default Profile rejects a missing or duplicate feature and exposed infrastructure', () => {
@@ -149,16 +149,16 @@ test('default Profile rejects a missing or duplicate feature and exposed infrast
   duplicate.dsh.profile.bundles.push(PRODUCT_PACKAGES[0])
   assert.throws(() => verifyDefaultProfile(duplicate), /selected features changed/)
   const infrastructure = defaultProfile()
-  infrastructure.dependencies['workdsh-plugin-access'] = infrastructure.optionalDependencies['workdsh-plugin-access']
-  delete infrastructure.optionalDependencies['workdsh-plugin-access']
+  infrastructure.dependencies['sfwork-plugin-access'] = infrastructure.optionalDependencies['sfwork-plugin-access']
+  delete infrastructure.optionalDependencies['sfwork-plugin-access']
   assert.throws(() => verifyDefaultProfile(infrastructure), /direct features changed/)
 })
 
 test('release archives reject changed bytes and unsafe metadata before installation', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'workdsh-release-check-'))
+  const directory = mkdtempSync(join(tmpdir(), 'sfwork-release-check-'))
   try {
     const bytes = Buffer.from('owned archive fixture')
-    const item = { name: 'workdsh-plugin-experts', filename: 'experts.tgz', sha256: createHash('sha256').update(bytes).digest('hex') }
+    const item = { name: 'sfwork-plugin-experts', filename: 'experts.tgz', sha256: createHash('sha256').update(bytes).digest('hex') }
     writeFileSync(join(directory, item.filename), bytes)
     assert.doesNotThrow(() => verifyReleaseArchives({ packages: [item] }, directory))
     writeFileSync(join(directory, item.filename), 'changed archive')
@@ -169,7 +169,7 @@ test('release archives reject changed bytes and unsafe metadata before installat
 })
 
 test('installed version gate rejects an older transitive runtime behind an aligned root', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'workdsh-installed-version-'))
+  const directory = mkdtempSync(join(tmpdir(), 'sfwork-installed-version-'))
   try {
     const root = join(directory, 'node_modules/@deepseek-ai/dsh')
     const nested = join(directory, 'node_modules/.pnpm/old-runtime/node_modules/@deepseek-ai/dsh-agent')
@@ -202,12 +202,12 @@ test('validates conditional exports and locale patterns without accepting missin
 
 test('cross-architecture macOS runtime installs target native dependencies as well as host', async () => {
  const {runtimeArchitecture,runtimeArchitectureYaml}=await import('./runtime-architecture.mjs');
- const target=runtimeArchitecture({WORKDSH_MAC_ARCH:'x64'},'darwin','arm64');
+ const target=runtimeArchitecture({SFWORK_MAC_ARCH:'x64'},'darwin','arm64');
  assert.deepEqual(target.cpus,['arm64','x64']);
  assert.equal(target.targetArch,'x64');
  assert.match(runtimeArchitectureYaml(target),/cpu:\n    - arm64\n    - x64/);
  assert.deepEqual(runtimeArchitecture({},'win32','x64').cpus,['x64']);
- assert.throws(()=>runtimeArchitecture({WORKDSH_MAC_ARCH:'invalid'},'darwin','arm64'),/Unsupported/);
+ assert.throws(()=>runtimeArchitecture({SFWORK_MAC_ARCH:'invalid'},'darwin','arm64'),/Unsupported/);
 });
 
 test('composes populated and empty owned overlays into one valid patch document', () => {

@@ -1,8 +1,8 @@
 import * as React from 'react';
-import { LogoMark } from 'workdsh-ui';
+import { LogoMark } from 'sfwork-ui';
 
 export function BrandName() {
-  return <span data-testid="workdsh-brand">WorkDSH</span>;
+  return <span data-testid="sfwork-brand">SFWork</span>;
 }
 
 export function BrandMark() {

@@ -40,8 +40,8 @@ function writeGrants(filename: string, grants: Grants): void {
  * A malformed user file remains untouched so DSH can report its own warnings.
  */
 export function syncBundledCompatibility(sourceProfile: string, targetProfile: string, runtimeVersion: string): void {
-  const marker = join(targetProfile, '.workdsh-desktop-compatibility')
-  const previousBundledFile = join(targetProfile, '.workdsh-desktop-bundled-grants.json')
+  const marker = join(targetProfile, '.sfwork-desktop-compatibility')
+  const previousBundledFile = join(targetProfile, '.sfwork-desktop-bundled-grants.json')
   if (existsSync(marker) && readFileSync(marker, 'utf8').trim() === runtimeVersion) return
   const source = join(sourceProfile, 'compatibility.json')
   const target = join(targetProfile, 'compatibility.json')
@@ -52,7 +52,7 @@ export function syncBundledCompatibility(sourceProfile: string, targetProfile: s
     if (existsSync(target)) current = readGrants(target)
     if (existsSync(previousBundledFile)) previousBundled = readGrants(previousBundledFile)
   } catch (error) {
-    console.warn(`WorkDSH cannot update ${target}; repair its compatibility metadata to receive bundled plugin grants: ${String(error)}`)
+    console.warn(`SFWork cannot update ${target}; repair its compatibility metadata to receive bundled plugin grants: ${String(error)}`)
     return
   }
   for (const [key, versions] of Object.entries(bundled)) {

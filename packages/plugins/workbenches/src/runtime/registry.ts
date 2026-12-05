@@ -1,4 +1,4 @@
-import { parseWorkbenchDescriptor, type WorkbenchDescriptor, type WorkbenchPackageReceipt } from 'workdsh-contracts';
+import { parseWorkbenchDescriptor, type WorkbenchDescriptor, type WorkbenchPackageReceipt } from 'sfwork-contracts';
 
 export interface WorkbenchRegistrationAuthority {
   readonly descriptor: WorkbenchDescriptor;

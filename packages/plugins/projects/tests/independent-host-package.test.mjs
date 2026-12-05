@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 test('independent Projects Host entry imports without an unpublished contracts package', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'workdsh-project-package-'));
+  const root = await mkdtemp(join(tmpdir(), 'sfwork-project-package-'));
   const packageRoot = fileURLToPath(new URL('../', import.meta.url));
   try {
     await mkdir(join(root, 'dist'));
@@ -19,6 +19,6 @@ test('independent Projects Host entry imports without an unpublished contracts p
     const entry = await import(pathToFileURL(join(root, 'dist/index.js')).href);
     assert.equal(typeof entry.apply, 'function');
     assert.equal(typeof entry.ProjectManager, 'function');
-    assert.equal(entry.name, 'workdsh-plugin-projects');
+    assert.equal(entry.name, 'sfwork-plugin-projects');
   } finally { await rm(root, { recursive: true, force: true }); }
 });

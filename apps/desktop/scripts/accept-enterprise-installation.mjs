@@ -6,14 +6,14 @@ import { join } from 'node:path'
 import { once } from 'node:events'
 const require=createRequire(new URL('../../web/package.json',import.meta.url))
 const {chromium}=require('@playwright/test')
-const app=process.env.WORKDSH_TEST_APP ?? new URL('../dist/mac-smoke/arm64/mac-arm64/WorkDSH.app',import.meta.url).pathname
-for(const key of ['WORKDSH_TEST_ENTERPRISE_ARCHIVE','WORKDSH_TEST_ACCOUNTS','WORKDSH_TEST_BACKEND']) if(!process.env[key]) throw new Error('Missing acceptance configuration: '+key)
-const directory=mkdtempSync('/private/tmp/workdsh-package-gui-')
+const app=process.env.SFWORK_TEST_APP ?? new URL('../dist/mac-smoke/arm64/mac-arm64/SFWork.app',import.meta.url).pathname
+for(const key of ['SFWORK_TEST_ENTERPRISE_ARCHIVE','SFWORK_TEST_ACCOUNTS','SFWORK_TEST_BACKEND']) if(!process.env[key]) throw new Error('Missing acceptance configuration: '+key)
+const directory=mkdtempSync('/private/tmp/sfwork-package-gui-')
 const report={app,directory,checks:{}}
-const env={...process.env,WORKDSH_DESKTOP_USER_DATA:join(directory,'user-data'),npm_config_registry:'https://registry.npmmirror.com'}
+const env={...process.env,SFWORK_DESKTOP_USER_DATA:join(directory,'user-data'),npm_config_registry:'https://registry.npmmirror.com'}
 for(const key of Object.keys(env)) if(/KEY|SECRET|TOKEN|PASSWORD|^DSH_|^NODE_OPTIONS$|^NODE_PATH$/.test(key)) delete env[key]
 const log=createWriteStream(join(directory,'application.log'))
-let child=spawn(join(app,'Contents/MacOS/WorkDSH'),['--remote-debugging-port=19531','--remote-debugging-address=127.0.0.1'],{env,stdio:['ignore','pipe','pipe']})
+let child=spawn(join(app,'Contents/MacOS/SFWork'),['--remote-debugging-port=19531','--remote-debugging-address=127.0.0.1'],{env,stdio:['ignore','pipe','pipe']})
 child.stdout.pipe(log); child.stderr.pipe(log)
 let browser
 try {
@@ -44,7 +44,7 @@ try {
  const previewContinue=personal.getByRole('button',{name:'继续',exact:true});try{await previewContinue.waitFor({timeout:10000});await previewContinue.click()}catch(error){if(!/Timeout/.test(error.message))throw error}
  await personal.getByText('插件',{exact:true}).first().click();
  await personal.getByRole('button',{name:'添加插件',exact:true}).click();
- await personal.getByPlaceholder('例如 dsh-plugin-whale-pet').fill(process.env.WORKDSH_TEST_ENTERPRISE_ARCHIVE);
+ await personal.getByPlaceholder('例如 dsh-plugin-whale-pet').fill(process.env.SFWORK_TEST_ENTERPRISE_ARCHIVE);
  await personal.getByRole('button',{name:'安装',exact:true}).click();
  await personal.getByRole('button',{name:'立即启用',exact:true}).waitFor({timeout:180000});
  await personal.getByRole('button',{name:'立即启用',exact:true}).click();
@@ -59,10 +59,10 @@ try {
  const connectedEntry=await waitPage(p=>p.getByRole('heading',{name:'选择使用方式'}).count(),30000);
  report.checks.pluginConnectEntry=true;
  report.checks.enterpriseLoginEnabled=await connectedEntry.getByRole('button',{name:'企业登录',exact:true}).isEnabled();
- await connectedEntry.locator('#portal').fill(process.env.WORKDSH_TEST_BACKEND);
+ await connectedEntry.locator('#portal').fill(process.env.SFWORK_TEST_BACKEND);
  await connectedEntry.getByRole('button',{name:'企业登录',exact:true}).click({noWaitAfter:true});
  const loginPage=await waitPage(p=>p.locator('#account').count());
- const accounts=JSON.parse(readFileSync(process.env.WORKDSH_TEST_ACCOUNTS,'utf8'));
+ const accounts=JSON.parse(readFileSync(process.env.SFWORK_TEST_ACCOUNTS,'utf8'));
  await loginPage.locator('#account').fill(accounts.members[0].email);
  await loginPage.locator('#password').fill(accounts.members[0].password);
  await loginPage.getByRole('button',{name:'登录并在本机运行'}).click({noWaitAfter:true});
@@ -78,26 +78,26 @@ try {
  report.checks.enterpriseLogout=true;
  await browser.close();browser=undefined;
  const stopped=once(child,'exit');child.kill('SIGTERM');await stopped;
- child=spawn(join(app,'Contents/MacOS/WorkDSH'),['--remote-debugging-port=19531','--remote-debugging-address=127.0.0.1'],{env,stdio:['ignore','pipe','pipe']});child.stdout.pipe(log);child.stderr.pipe(log);
+ child=spawn(join(app,'Contents/MacOS/SFWork'),['--remote-debugging-port=19531','--remote-debugging-address=127.0.0.1'],{env,stdio:['ignore','pipe','pipe']});child.stdout.pipe(log);child.stderr.pipe(log);
  for(let pass=0;pass<100;pass++){try{browser=await chromium.connectOverCDP('http://127.0.0.1:19531');break}catch{await new Promise(r=>setTimeout(r,200))}}
  if(!browser)throw new Error('Restart did not expose test endpoint');
  const restarted=await waitPage(p=>p.getByRole('heading',{name:'选择使用方式'}).count(),30000);
  report.checks.enterprisePluginSurvivesRestart=await restarted.getByRole('button',{name:'企业登录',exact:true}).isEnabled();
- report.checks.backendRemembered=await restarted.locator('#portal').inputValue()===process.env.WORKDSH_TEST_BACKEND;
+ report.checks.backendRemembered=await restarted.locator('#portal').inputValue()===process.env.SFWORK_TEST_BACKEND;
  await restarted.getByRole('link',{name:'个人使用'}).click({noWaitAfter:true});
  const returnedPersonal=await waitPage(p=>/^http:\/\/127\.0\.0\.1:/.test(p.url())&&p.getByText('新会话',{exact:true}).count(),120000);
  await returnedPersonal.getByText('项目',{exact:true}).first().waitFor();
  report.checks.personalAfterLogout=true;
  await returnedPersonal.getByText('插件',{exact:true}).first().click();
- await returnedPersonal.getByText('workdsh-enterprise-connection',{exact:true}).click();
- await returnedPersonal.getByRole('button',{name:/卸载.*workdsh-enterprise-connection/}).click();
+ await returnedPersonal.getByText('sfwork-enterprise-connection',{exact:true}).click();
+ await returnedPersonal.getByRole('button',{name:/卸载.*sfwork-enterprise-connection/}).click();
  await returnedPersonal.getByRole('button',{name:'卸载',exact:true}).click();
- await returnedPersonal.getByText('workdsh-enterprise-connection',{exact:false}).first().waitFor({state:'hidden',timeout:60000});
+ await returnedPersonal.getByText('sfwork-enterprise-connection',{exact:false}).first().waitFor({state:'hidden',timeout:60000});
  report.checks.uninstalledThroughOfficialUi=true;
- const personalManifest=JSON.parse(readFileSync(join(env.WORKDSH_DESKTOP_USER_DATA,'dsh-home/profiles/workdsh/package.json'),'utf8'));
- report.checks.enterpriseDependencyRemoved=!personalManifest.dependencies?.['workdsh-enterprise-connection'];
+ const personalManifest=JSON.parse(readFileSync(join(env.SFWORK_DESKTOP_USER_DATA,'dsh-home/profiles/sfwork/package.json'),'utf8'));
+ report.checks.enterpriseDependencyRemoved=!personalManifest.dependencies?.['sfwork-enterprise-connection'];
  await returnedPersonal.getByRole('button',{name:'添加插件',exact:true}).click();
- await returnedPersonal.getByPlaceholder('例如 dsh-plugin-whale-pet').fill(process.env.WORKDSH_TEST_ENTERPRISE_ARCHIVE);
+ await returnedPersonal.getByPlaceholder('例如 dsh-plugin-whale-pet').fill(process.env.SFWORK_TEST_ENTERPRISE_ARCHIVE);
  await returnedPersonal.getByRole('button',{name:'安装',exact:true}).click();
  await returnedPersonal.getByRole('button',{name:'立即启用',exact:true}).waitFor({timeout:180000});
  await returnedPersonal.getByRole('button',{name:'立即启用',exact:true}).click();
@@ -105,7 +105,7 @@ try {
  report.checks.reinstalledThroughOfficialUi=true;
 
 
- const resources=join(app,'Contents/Resources/workdsh-runtime')
+ const resources=join(app,'Contents/Resources/sfwork-runtime')
  const output=execFileSync(join(resources,'runtime/cli/bin/dsh'),['--version'],{env,encoding:'utf8',timeout:30000})
  report.checks.bundledDshCommandVersion=output.trim()
  const node=join(resources,'primary-runtime/dependencies/node/bin/node')
