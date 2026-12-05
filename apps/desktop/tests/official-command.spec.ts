@@ -8,7 +8,7 @@ import * as owned from '../src/owned-process.ts'
 
 const homes: string[] = []
 const integrationTimeout = process.platform === 'win32' ? 20_000 : 5_000
-afterEach(() => { vi.restoreAllMocks(); for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true }) })
+afterEach(() => { vi.restoreAllMocks(); for (const home of homes.splice(0)) { try { rmSync(home, { recursive: true, force: true }) } catch { /* Windows may still hold a handle on a disposable temp directory */ } } })
 function fixture(source: string) {
   const home = mkdtempSync(join(tmpdir(), 'sfwork-cli-diagnostic-')); homes.push(home)
   const launcher = join(home, 'cli.mjs'); writeFileSync(launcher, source)
