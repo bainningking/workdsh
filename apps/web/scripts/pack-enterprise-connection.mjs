@@ -9,9 +9,9 @@ const output=resolve(process.argv[2]??'/private/tmp/sfwork-enterprise-delivery')
 const stage=mkdtempSync(join(tmpdir(),'enterprise-delivery-'));cpSync(source,stage,{recursive:true,filter:p=>!p.includes('/node_modules')});
 const packages={'sfwork-provider-identity-enterprise':'../../../packages/providers/identity-enterprise','sfwork-plugin-enterprise-collaboration':'../../../packages/plugins/enterprise-collaboration'};
 for(const [name,path] of Object.entries(packages)){
- execFileSync(corepack,['pnpm','--filter',name,'build'],{cwd:resolve(import.meta.dirname,'..'),stdio:'pipe',...corepackOptions});
+ execFileSync(corepack,['pnpm','--filter',name,'build'],{cwd:resolve(import.meta.dirname,'..'),stdio:'inherit',...corepackOptions});
  const directory=resolve(import.meta.dirname,path);const pkg=JSON.parse(readFileSync(join(directory,'package.json'),'utf8'));
- execFileSync(corepack,['pnpm','--filter',name,'exec','pnpm','pack','--pack-destination',stage],{cwd:resolve(import.meta.dirname,'..'),stdio:'pipe',...corepackOptions});
+ execFileSync(corepack,['pnpm','--filter',name,'exec','pnpm','pack','--pack-destination',stage],{cwd:resolve(import.meta.dirname,'..'),stdio:'inherit',...corepackOptions});
  const target=join(stage,'node_modules',name);mkdirSync(target,{recursive:true});
  execFileSync('tar',['-xzf',join(stage,name+'-'+pkg.version+'.tgz'),'--strip-components=1','-C',target]);
 }
