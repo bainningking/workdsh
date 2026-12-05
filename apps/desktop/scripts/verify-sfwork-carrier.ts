@@ -97,8 +97,12 @@ export async function afterPack(context: PackContext): Promise<void> {
   const bundledEnterprise = process.env.SFWORK_ENTERPRISE_PLUGIN ? 'sfwork-enterprise-connection' : undefined
   verifyDefaultProfile(profileManifest, { bundledEnterprise: Boolean(bundledEnterprise) })
   const installation = JSON.parse(readFileSync(join(profile, 'profile-installation.json'), 'utf8')) as { dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; optionalDependencies?: Record<string, string> }
-  const comparableDependencies = Object.fromEntries(Object.entries(profileManifest.dependencies ?? {}).filter(([name]) => name !== bundledEnterprise))
-  if (JSON.stringify(installation.dependencies) !== JSON.stringify(comparableDependencies) || installation.optionalDependencies !== undefined) {
+  // Compare as sets: the bundled archive may be inserted anywhere in the map,
+  // and an empty optionalDependencies block is equivalent to an absent one.
+  const canonical = (value?: Record<string, string>): string => JSON.stringify(Object.fromEntries(
+    Object.entries(value ?? {}).filter(([name]) => name !== bundledEnterprise).sort(([a], [b]) => a.localeCompare(b))))
+  const installationOptional = Object.keys(installation.optionalDependencies ?? {})
+  if (canonical(installation.dependencies) !== canonical(profileManifest.dependencies) || installationOptional.length > 0) {
     throw new Error('Installation anchor is not derived from the one default Profile manifest')
   }
   for (const name of Object.keys(profileManifest.optionalDependencies ?? {})) {
