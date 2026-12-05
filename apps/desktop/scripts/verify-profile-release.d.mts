@@ -15,7 +15,7 @@ interface DefaultProfile extends PackageReferences {
   dsh?: { profile?: { bundles?: readonly string[] } }
 }
 
-export function verifyDefaultProfile(manifest: DefaultProfile): void
+export function verifyDefaultProfile(manifest: DefaultProfile, options?: { bundledEnterprise?: boolean }): void
 export function verifyDefaultComposition(config: string): void
 export function verifyProfileRelease(manifest: ReleaseManifest, expectedDshVersion: string, expectedPackages?: readonly string[]): void
 export function verifyPackageDshReferences(manifest: PackageReferences, expectedDshVersion: string): void
