@@ -3,7 +3,7 @@
   "version": "0.2.2-rc.1",
   "file": "lib/client.js",
   "originalSha256": "9a37949cc76603ea3a965ce4d0d6ca65885de4a9808345c38748e595ac396378",
-  "patchedSha256": "50a7d7eb85491419f85cfe8910aa52cf704278ddfe8527ab72cb7ba28eb9c7c7",
+  "patchedSha256": "44c21bd9ebdbd034a42a2f6ccbda070bcbbfdca4da424dcab1bd67cf4f60cb8e",
   "replacements": [
     [
       "return renderSlot(\"main.conversation\", {});",
