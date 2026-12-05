@@ -162,9 +162,7 @@
       "shortcutName": "SFWork",
       "uninstallerIcon": "build/app-icon.ico",
       "useZip": false,
-      "artifactName": "SFWork-${version}-${arch}-Setup.${ext}",
-      "showInstDetails": "show",
-      "showUninstDetails": "show"
+      "artifactName": "SFWork-${version}-${arch}-Setup.${ext}"
     },
     "linux": {
       "asarUnpack": [
