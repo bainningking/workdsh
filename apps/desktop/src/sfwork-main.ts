@@ -354,6 +354,10 @@ function showConnectionEntry(): void {
   // A packaged enterprise deployment has exactly one way in: company login.
   // No personal workspace and no plugin installation are offered.
   if (managedBackend) {
+    // The login IPC requires a pending connection; a packaged deployment has no
+    // navigation event to create one, so bind it before showing the form.
+    pendingConnection = enterpriseConnection(managedBackend)
+    enterprisePortal = managedBackend
     openWindow('data:text/html;charset=utf-8,' + encodeURIComponent(enterpriseLoginHtml(managedBackend, true)), { mode: 'personal' }, true)
     connectEntryNavigation(window!)
     return
