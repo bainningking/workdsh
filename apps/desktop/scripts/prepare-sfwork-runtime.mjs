@@ -30,7 +30,7 @@ function run(command, args, options = {}) {
 }
 function verifyInstalled() {
   const base = readJson(join(profile, 'package.json'))
-  verifyDefaultProfile(base)
+  verifyDefaultProfile(base, { bundledEnterprise: Boolean(process.env.SFWORK_ENTERPRISE_PLUGIN) })
   for (const [name, version] of Object.entries(CATALOG_PACKAGES)) {
     const installed = readJson(join(profile, 'node_modules', name, 'package.json'))
     if (installed.version !== version || base.dependencies?.[name] !== version || !base.dsh?.profile?.bundles?.includes(name)) {
