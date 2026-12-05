@@ -22,13 +22,13 @@ jobs:
           mkdir -p .artifacts/enterprise
           node apps/web/scripts/pack-enterprise-connection.mjs "$PWD/.artifacts/enterprise"
           ls -l .artifacts/enterprise
-          echo "SFWORK_ENTERPRISE_PLUGIN=$(ls "$PWD"/.artifacts/enterprise/*.tgz | head -1)" >> "$GITHUB_ENV"
+          echo "SFWORK_ENTERPRISE_PLUGIN=$(cygpath -w "$(ls "$PWD"/.artifacts/enterprise/*.tgz | head -1)")" >> "$GITHUB_ENV"
       - name: Write the single-mode deployment config
         shell: bash
         run: |
           mkdir -p .artifacts/deployment
           printf '%s' '{"enterprise":{"backendUrl":"http://100.117.65.62:18890"}}' > .artifacts/deployment/config.json
-          echo "SFWORK_DEPLOYMENT_CONFIG=$PWD/.artifacts/deployment/config.json" >> "$GITHUB_ENV"
+          echo "SFWORK_DEPLOYMENT_CONFIG=$(cygpath -w "$PWD/.artifacts/deployment/config.json")" >> "$GITHUB_ENV"
       - run: corepack yarn release:pack
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
