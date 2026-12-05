@@ -92,9 +92,13 @@ export async function afterPack(context: PackContext): Promise<void> {
     optionalDependencies?: Record<string, string>
     dsh?: { profile?: { bundles?: string[] } }
   }
-  verifyDefaultProfile(profileManifest)
+  // A single-mode build bundles the enterprise connection; exclude it from the
+  // default-profile and product-bundle comparisons, matching the packager.
+  const bundledEnterprise = process.env.SFWORK_ENTERPRISE_PLUGIN ? 'sfwork-enterprise-connection' : undefined
+  verifyDefaultProfile(profileManifest, { bundledEnterprise: Boolean(bundledEnterprise) })
   const installation = JSON.parse(readFileSync(join(profile, 'profile-installation.json'), 'utf8')) as { dependencies?: Record<string, string>; peerDependencies?: Record<string, string>; optionalDependencies?: Record<string, string> }
-  if (JSON.stringify(installation.dependencies) !== JSON.stringify(profileManifest.dependencies) || installation.optionalDependencies !== undefined) {
+  const comparableDependencies = Object.fromEntries(Object.entries(profileManifest.dependencies ?? {}).filter(([name]) => name !== bundledEnterprise))
+  if (JSON.stringify(installation.dependencies) !== JSON.stringify(comparableDependencies) || installation.optionalDependencies !== undefined) {
     throw new Error('Installation anchor is not derived from the one default Profile manifest')
   }
   for (const name of Object.keys(profileManifest.optionalDependencies ?? {})) {
@@ -103,8 +107,8 @@ export async function afterPack(context: PackContext): Promise<void> {
   }
   const productPackages = new Set(PRODUCT_PACKAGES)
   const selected = profileManifest.dsh?.profile?.bundles ?? []
-  const selectedSfwork = selected.filter(name => name.startsWith('sfwork-'))
-  const directSfwork = Object.keys(profileManifest.dependencies ?? {}).filter(name => name.startsWith('sfwork-'))
+  const selectedSfwork = selected.filter(name => name.startsWith('sfwork-') && name !== bundledEnterprise)
+  const directSfwork = Object.keys(profileManifest.dependencies ?? {}).filter(name => name.startsWith('sfwork-') && name !== bundledEnterprise)
   if (selectedSfwork.length !== productPackages.size || selectedSfwork.some(name => !productPackages.has(name))) {
     throw new Error(`Desktop must select exactly ${productPackages.size} SFWork product bundles, found ${selectedSfwork.join(', ')}`)
   }
