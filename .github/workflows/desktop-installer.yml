@@ -13,6 +13,9 @@ jobs:
           node-version: '24'
       - run: corepack enable
       - run: corepack yarn install --immutable
+      - name: Install Web workspace dependencies
+        working-directory: apps/web
+        run: corepack pnpm install --frozen-lockfile
       - name: Build the bundled enterprise plugin
         shell: bash
         run: |
