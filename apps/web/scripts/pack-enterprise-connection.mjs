@@ -16,7 +16,9 @@ for(const [name,path] of Object.entries(packages)){
  const directory=resolve(import.meta.dirname,path);const pkg=JSON.parse(readFileSync(join(directory,'package.json'),'utf8'));
  execFileSync(corepack,['pnpm','--filter',name,'exec','pnpm','pack','--pack-destination',stage],{cwd:resolve(import.meta.dirname,'..'),stdio:'inherit',...corepackOptions});
  const target=join(stage,'node_modules',name);mkdirSync(target,{recursive:true});
- execFileSync('tar',['-xzf',join(stage,name+'-'+pkg.version+'.tgz'),'--strip-components=1','-C',target]);
+ // Git Bash tar treats a Windows drive prefix as a remote host, so extract
+ // relative to the staging directory instead of passing absolute paths.
+ execFileSync('tar',['-xzf',name+'-'+pkg.version+'.tgz','--strip-components=1','-C',join('node_modules',name)],{cwd:stage});
 }
 const browser=readFileSync(resolve(import.meta.dirname,packages['sfwork-provider-identity-enterprise'],'dist/client.browser.js'),'utf8');
 writeFileSync(join(stage,'client.browser.js'),browser.replace('id: "sfwork-provider-identity-enterprise"','id: "sfwork-enterprise-connection"'));
