@@ -8,6 +8,9 @@ const source=resolve(import.meta.dirname,'../../../packages/enterprise-connectio
 const output=resolve(process.argv[2]??'/private/tmp/sfwork-enterprise-delivery');mkdirSync(output,{recursive:true});
 const stage=mkdtempSync(join(tmpdir(),'enterprise-delivery-'));cpSync(source,stage,{recursive:true,filter:p=>!p.includes('/node_modules')});
 const packages={'sfwork-provider-identity-enterprise':'../../../packages/providers/identity-enterprise','sfwork-plugin-enterprise-collaboration':'../../../packages/plugins/enterprise-collaboration'};
+// The provider imports the workspace contracts package; build it first so a
+// clean checkout resolves its type declarations.
+execFileSync(corepack,['pnpm','--filter','sfwork-contracts','build'],{cwd:resolve(import.meta.dirname,'..'),stdio:'inherit',...corepackOptions});
 for(const [name,path] of Object.entries(packages)){
  execFileSync(corepack,['pnpm','--filter',name,'build'],{cwd:resolve(import.meta.dirname,'..'),stdio:'inherit',...corepackOptions});
  const directory=resolve(import.meta.dirname,path);const pkg=JSON.parse(readFileSync(join(directory,'package.json'),'utf8'));
