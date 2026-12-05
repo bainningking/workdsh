@@ -23,10 +23,26 @@ export class DesktopAuthorityError extends Error {
   constructor(message: string, readonly status?: number) { super(message); }
 }
 const identifier = (value: unknown): value is string => typeof value === 'string' && /^[\w-]{1,160}$/.test(value);
+/** Private IPv4 ranges an on-premises deployment may use without TLS. */
+function isPrivateIPv4(hostname: string): boolean {
+  const match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(hostname);
+  if (!match) return false;
+  const octets = match.slice(1).map(Number);
+  if (octets.some(octet => octet > 255)) return false;
+  const [a, b] = octets as [number, number, number, number];
+  return a === 10 || a === 127
+    || (a === 172 && b >= 16 && b <= 31)
+    || (a === 192 && b === 168)
+    || (a === 100 && b >= 64 && b <= 127)
+    || (a === 169 && b === 254);
+}
+
 export function enterpriseOrigin(value: string): string {
   const url = new URL(value);
+  // HTTPS is required off the local machine; a private LAN/Tailscale address is
+  // the documented exception for an on-premises trial without a certificate.
   if (url.username || url.password || url.search || url.hash || url.pathname !== '/' ||
-      (url.protocol !== 'https:' && !(url.protocol === 'http:' && ['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname))))
+      (url.protocol !== 'https:' && !(url.protocol === 'http:' && (['127.0.0.1', '[::1]', 'localhost'].includes(url.hostname) || isPrivateIPv4(url.hostname)))))
     throw new Error('Invalid enterprise backend origin');
   return url.origin;
 }

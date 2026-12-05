@@ -2,7 +2,7 @@
 /** Prepare a portable official runtime from verified, explicitly selected archives. */
 import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { DSH_VERSION, OFFICIAL_PNPM_VERSION } from './runtime-version.mjs'
@@ -129,6 +129,25 @@ if (!prepared) {
       if (pass === 8) throw new Error('Official runtime peer closure did not converge')
       run(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['--yes', `pnpm@${OFFICIAL_PNPM_VERSION}`, '--dir', profile, 'add', '--save-exact', '--ignore-scripts', ...missing.values()], { shell: process.platform === 'win32' })
     }
+    // Optional single-mode build: ship the enterprise identity and collaboration
+    // plugins inside the profile so members never install a plugin by hand.
+    const enterprisePlugin = process.env.SFWORK_ENTERPRISE_PLUGIN
+    if (enterprisePlugin) {
+      if (!existsSync(enterprisePlugin)) throw new Error('Enterprise plugin archive not found: ' + enterprisePlugin)
+      const staging = join(profile, 'enterprise-plugin')
+      mkdirSync(staging, { recursive: true })
+      const filename = basename(enterprisePlugin)
+      cpSync(enterprisePlugin, join(staging, filename))
+      run(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['--yes', `pnpm@${OFFICIAL_PNPM_VERSION}`, '--dir', profile, 'add', '--save-exact', '--ignore-scripts', `file:./enterprise-plugin/${filename}`], { shell: process.platform === 'win32' })
+      const bundleManifest = join(profile, 'node_modules', 'workdsh-enterprise-connection', 'package.json')
+      if (!existsSync(bundleManifest)) throw new Error('Bundled enterprise plugin was not installed')
+      const bundle = readJson(bundleManifest)
+      if (bundle.peerDependencies?.['@deepseek-ai/dsh'] !== DSH_VERSION) throw new Error('Bundled enterprise plugin targets a different DSH version')
+      for (const name of ['workdsh-provider-identity-enterprise', 'workdsh-plugin-enterprise-collaboration']) {
+        if (!existsSync(join(profile, 'node_modules', 'workdsh-enterprise-connection', 'node_modules', name, 'package.json')))
+          throw new Error('Bundled enterprise plugin is missing ' + name)
+      }
+    }
     const patches = RELEASE_PACKAGES.filter(name => !PRODUCT_PACKAGES.includes(name) && !ENTERPRISE_PACKAGES.includes(name))
       .map(name => join(profile, 'node_modules', name, 'cordis.patch.yml')).filter(existsSync)
       .map(path => readFileSync(path, 'utf8').trim())
@@ -144,4 +163,4 @@ if (!prepared) {
   }
 }
 cpSync(join(profile, 'package.json'), join(output, 'profile-package.json'))
-console.log(`Prepared official DSH ${DSH_VERSION} with ${PRODUCT_PACKAGES.length} default features and no preinstalled enterprise plugins at ${output}; enterprise plugins require explicit installation`)
+console.log(`Prepared official DSH ${DSH_VERSION} with ${PRODUCT_PACKAGES.length} default features at ${output}; enterprise plugins ${process.env.SFWORK_ENTERPRISE_PLUGIN ? 'are bundled' : 'require explicit installation'}`)

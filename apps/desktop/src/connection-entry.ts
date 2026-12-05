@@ -8,11 +8,11 @@ export function connectionEntryHtml(portal: string, managed: boolean = false, en
 <main><header><span>W</span> WorkDSH</header><h1>选择使用方式</h1><p>官方 DSH 在本机运行。个人与企业使用独立空间。</p><a href="workdsh://personal">个人使用</a><form action="workdsh://enterprise" method="get">${managed ? `<label>企业后台</label><p>${escaped}</p>` : `<label for="portal">企业后台地址</label><input id="portal" name="portal" type="url" required placeholder="https://企业地址" value="${escaped}" autocomplete="url">`}${enterpriseAvailable ? `<button type="submit">企业登录</button>` : `<button type="button" disabled>请先安装企业账号插件</button><p>进入个人空间，在插件管理中安装企业插件，再从工作区菜单切换到企业登录。</p>`}</form></main></html>`
 }
 
-export function enterpriseLoginHtml(backend: string): string {
+export function enterpriseLoginHtml(backend: string, managed: boolean = false): string {
   const base = connectionEntryHtml(backend)
   const start = base.indexOf('<main>')
   const escaped = backend.replace(/[&<>"']/g, value => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[value]!)
-  return base.slice(0, start).replace('form-action workdsh:', "form-action 'none'") + `<main><header><span>W</span> WorkDSH</header><h1>登录企业 Desktop</h1><p>${escaped}</p><form id="enterprise-login"><label for="account">账号</label><input id="account" autocomplete="username" required maxlength="254"><label for="password" style="margin-top:16px">密码</label><input id="password" type="password" autocomplete="current-password" required maxlength="512"><button type="submit">登录并在本机运行</button></form><p id="status" role="status" style="margin-top:16px"></p><a href="workdsh://entry" style="margin-top:16px">返回使用方式</a></main></html>`
+  return base.slice(0, start).replace('form-action workdsh:', "form-action 'none'") + `<main><header><span>W</span> WorkDSH</header><h1>登录企业 Desktop</h1><p>${escaped}</p><form id="enterprise-login"><label for="account">账号</label><input id="account" autocomplete="username" required maxlength="254"><label for="password" style="margin-top:16px">密码</label><input id="password" type="password" autocomplete="current-password" required maxlength="512"><button type="submit">登录并在本机运行</button></form><p id="status" role="status" style="margin-top:16px"></p>${managed ? '' : '<a href="workdsh://entry" style="margin-top:16px">返回使用方式</a>'}</main></html>`
 }
 
 /** Trusted carrier loading surface; no remote content or credentials are embedded. */

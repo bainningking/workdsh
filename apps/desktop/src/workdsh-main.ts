@@ -351,7 +351,14 @@ function rememberBackend(backend: string): void {
 }
 
 function showConnectionEntry(): void {
-  openWindow('data:text/html;charset=utf-8,' + encodeURIComponent(connectionEntryHtml(enterprisePortal, managedBackend !== undefined, enterprisePluginAvailable())), { mode: 'personal' }, true)
+  // A packaged enterprise deployment has exactly one way in: company login.
+  // No personal workspace and no plugin installation are offered.
+  if (managedBackend) {
+    openWindow('data:text/html;charset=utf-8,' + encodeURIComponent(enterpriseLoginHtml(managedBackend, true)), { mode: 'personal' }, true)
+    connectEntryNavigation(window!)
+    return
+  }
+  openWindow('data:text/html;charset=utf-8,' + encodeURIComponent(connectionEntryHtml(enterprisePortal, false, enterprisePluginAvailable())), { mode: 'personal' }, true)
   connectEntryNavigation(window!)
 }
 
@@ -370,7 +377,7 @@ function connectEntryNavigation(entry: BrowserWindow): void {
           pendingConnection = connection
           enterprisePortal = connection.portalOrigin
           rememberBackend(enterprisePortal)
-          openWindow('data:text/html;charset=utf-8,' + encodeURIComponent(enterpriseLoginHtml(enterprisePortal)), { mode: 'personal' }, true)
+          openWindow('data:text/html;charset=utf-8,' + encodeURIComponent(enterpriseLoginHtml(enterprisePortal, managedBackend !== undefined)), { mode: 'personal' }, true)
           connectEntryNavigation(window!)
         } else if (command.hostname === 'personal') {
           if (enterprise) await leaveWorkspace()

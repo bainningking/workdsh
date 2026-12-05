@@ -1,16 +1,10 @@
 name: desktop-installer
 on:
   workflow_dispatch:
-    inputs:
-      platform:
-        description: 'windows | mac-arm64 | both'
-        required: true
-        default: both
 permissions:
   contents: write
 jobs:
   windows:
-    if: ${{ inputs.platform == 'both' || inputs.platform == 'windows' }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,6 +13,19 @@ jobs:
           node-version: '24'
       - run: corepack enable
       - run: corepack yarn install --immutable
+      - name: Build the bundled enterprise plugin
+        shell: bash
+        run: |
+          mkdir -p .artifacts/enterprise
+          node apps/web/scripts/pack-enterprise-connection.mjs "$PWD/.artifacts/enterprise"
+          ls -l .artifacts/enterprise
+          echo "SFWORK_ENTERPRISE_PLUGIN=$(ls "$PWD"/.artifacts/enterprise/*.tgz | head -1)" >> "$GITHUB_ENV"
+      - name: Write the single-mode deployment config
+        shell: bash
+        run: |
+          mkdir -p .artifacts/deployment
+          printf '%s' '{"enterprise":{"backendUrl":"http://100.117.65.62:18890"}}' > .artifacts/deployment/config.json
+          echo "WORKDSH_DEPLOYMENT_CONFIG=$PWD/.artifacts/deployment/config.json" >> "$GITHUB_ENV"
       - run: corepack yarn release:pack
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -28,6 +35,7 @@ jobs:
           P=$(find apps/desktop/dist -type d -path "*workdsh-runtime/profiles/workdsh" | head -1)
           test -n "$P" || { echo "profile missing"; exit 1; }
           test -f "$P/node_modules/@deepseek-ai/cosmokit/package.json" || { echo "cosmokit not hoisted"; exit 1; }
+          test -f "$P/node_modules/workdsh-enterprise-connection/package.json" || { echo "enterprise plugin not bundled"; exit 1; }
           node "$P/node_modules/@deepseek-ai/dsh/lib/bin.js" --version
       - uses: actions/upload-artifact@v4
         with:
@@ -39,20 +47,3 @@ jobs:
           name: SFWork Desktop build ${{ github.run_number }}
           body: Automated Windows build from ${{ github.sha }}.
           files: apps/desktop/dist/**/*Setup.exe
-  macos:
-    if: ${{ inputs.platform == 'both' || inputs.platform == 'mac-arm64' }}
-    runs-on: macos-14
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-      - run: corepack enable
-      - run: corepack yarn install --immutable
-      - run: corepack yarn release:pack
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - uses: actions/upload-artifact@v4
-        with:
-          name: workdsh-macos-arm64
-          path: apps/desktop/dist/**/*.dmg
