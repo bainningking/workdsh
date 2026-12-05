@@ -14,7 +14,11 @@ const expected = PRODUCT_PACKAGES
 const anchor = join(source, 'profile-installation.json')
 if (!existsSync(anchor)) throw new Error(`Missing bundled DSH installation: ${anchor}`)
 const installation = JSON.parse(readFileSync(anchor, 'utf8'))
+// A single-mode enterprise build is the only case where the connection bundle
+// is allowed inside the base installer; the default build still rejects it.
+const bundledEnterprise = process.env.SFWORK_ENTERPRISE_PLUGIN ? 'sfwork-enterprise-connection' : undefined
 for (const name of ENTERPRISE_PACKAGES) {
+ if (name === bundledEnterprise) continue
  if(existsSync(join(source,'node_modules',name,'package.json'))||installation.dependencies?.[name]||installation.peerDependencies?.[name])throw new Error('Base installer must not preinstall enterprise plugins: '+name)
 }
 
@@ -35,7 +39,7 @@ try {
     root.loader.builtins.manager = PluginManager
   })
   const allBundles = await ctx.pluginManager.listBundles()
-  const bundles = allBundles.filter(row => row.name.startsWith('sfwork-'))
+  const bundles = allBundles.filter(row => row.name.startsWith('sfwork-') && row.name !== bundledEnterprise)
   const names = bundles.map(row => row.name).sort()
   if (JSON.stringify(names) !== JSON.stringify(expected)) {
     throw new Error(`Plugin manager exposes ${names.join(', ') || '(none)'}; expected ${expected.join(', ')}`)
