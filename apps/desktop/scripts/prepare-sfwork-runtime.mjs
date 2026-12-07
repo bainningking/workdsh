@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /** Prepare a portable official runtime from verified, explicitly selected archives. */
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, resolve } from 'node:path'
+import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { DSH_VERSION, OFFICIAL_PNPM_VERSION } from './runtime-version.mjs'
@@ -129,6 +129,36 @@ if (!prepared) {
       if (pass === 8) throw new Error('Official runtime peer closure did not converge')
       run(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['--yes', `pnpm@${OFFICIAL_PNPM_VERSION}`, '--dir', profile, 'add', '--save-exact', '--ignore-scripts', ...missing.values()], { shell: process.platform === 'win32' })
     }
+    // Windows extraction fails past MAX_PATH (260) once the user's target
+    // directory is added. Prune deep documentation and any remaining overlong
+    // entry so both the ZIP and the NSIS installer stay inside the limit.
+    const PATH_LIMIT = 170
+    const pruneLongPaths = root => {
+      let removed = 0
+      const walk = directory => {
+        for (const entry of readdirSync(directory, { withFileTypes: true })) {
+          const full = join(directory, entry.name)
+          const rel = relative(root, full)
+          if (rel.length > PATH_LIMIT) { rmSync(full, { recursive: true, force: true }); removed++; continue }
+          if (entry.isSymbolicLink()) continue
+          if (entry.isDirectory()) { walk(full); continue }
+          if (entry.isFile() && /\.md$/iu.test(entry.name) && rel.length > 120 &&
+              !/^(license|notice|copying|third)/iu.test(entry.name)) { rmSync(full, { force: true }); removed++ }
+        }
+      }
+      walk(root)
+      let longest = 0
+      const verify = directory => {
+        for (const entry of readdirSync(directory, { withFileTypes: true })) {
+          const full = join(directory, entry.name)
+          longest = Math.max(longest, relative(root, full).length)
+          if (entry.isDirectory() && !entry.isSymbolicLink()) verify(full)
+        }
+      }
+      verify(root)
+      if (longest > PATH_LIMIT) throw new Error(`Profile path still exceeds ${PATH_LIMIT} characters: ${longest}`)
+      return { removed, longest }
+    }
     // Optional single-mode build: ship the enterprise identity and collaboration
     // plugins inside the profile so members never install a plugin by hand.
     const enterprisePlugin = process.env.SFWORK_ENTERPRISE_PLUGIN
@@ -148,6 +178,8 @@ if (!prepared) {
           throw new Error('Bundled enterprise plugin is missing ' + name)
       }
     }
+    const pruned = pruneLongPaths(profile)
+    console.log(`Pruned ${pruned.removed} overlong profile entries; longest remaining path is ${pruned.longest} characters`)
     const patches = RELEASE_PACKAGES.filter(name => !PRODUCT_PACKAGES.includes(name) && !ENTERPRISE_PACKAGES.includes(name))
       .map(name => join(profile, 'node_modules', name, 'cordis.patch.yml')).filter(existsSync)
       .map(path => readFileSync(path, 'utf8').trim())
