@@ -161,7 +161,7 @@
       "differentialPackage": false,
       "shortcutName": "SFWork",
       "uninstallerIcon": "build/app-icon.ico",
-      "useZip": false,
+      "useZip": true,
       "artifactName": "SFWork-${version}-${arch}-Setup.${ext}"
     },
     "linux": {
