@@ -174,8 +174,11 @@ if (!prepared) {
           if (entry.isSymbolicLink()) continue
           if (entry.isDirectory()) { walk(full); continue }
           if (entry.isFile()) {
+            // Markdown under resources/ is runtime data (for example expert
+            // SKILL.md packs), so only package documentation is pruned.
+            const runtimeResource = /\/resources\//iu.test(rel)
             const prunable = /\.map$/iu.test(entry.name)
-              || (/\.md$/iu.test(entry.name) && !/^(license|notice|copying|third)/iu.test(entry.name))
+              || (!runtimeResource && /\.md$/iu.test(entry.name) && !/^(license|notice|copying|third)/iu.test(entry.name))
             if (prunable) { rmSync(full, { force: true }); removed++; continue }
           }
         }
