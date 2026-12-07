@@ -173,8 +173,11 @@ if (!prepared) {
           if (rel.length > PATH_LIMIT) { rmSync(full, { recursive: true, force: true }); removed++; continue }
           if (entry.isSymbolicLink()) continue
           if (entry.isDirectory()) { walk(full); continue }
-          if (entry.isFile() && /\.md$/iu.test(entry.name) && rel.length > 120 &&
-              !/^(license|notice|copying|third)/iu.test(entry.name)) { rmSync(full, { force: true }); removed++ }
+          if (entry.isFile()) {
+            const prunable = /\.map$/iu.test(entry.name)
+              || (/\.md$/iu.test(entry.name) && !/^(license|notice|copying|third)/iu.test(entry.name))
+            if (prunable) { rmSync(full, { force: true }); removed++; continue }
+          }
         }
       }
       walk(root)
