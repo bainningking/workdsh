@@ -2,7 +2,7 @@
 /** Prepare a portable official runtime from verified, explicitly selected archives. */
 import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { DSH_VERSION, OFFICIAL_PNPM_VERSION } from './runtime-version.mjs'
@@ -129,6 +129,37 @@ if (!prepared) {
       if (pass === 8) throw new Error('Official runtime peer closure did not converge')
       run(process.platform === 'win32' ? 'npx.cmd' : 'npx', ['--yes', `pnpm@${OFFICIAL_PNPM_VERSION}`, '--dir', profile, 'add', '--save-exact', '--ignore-scripts', ...missing.values()], { shell: process.platform === 'win32' })
     }
+    // pnpm leaves nested node_modules symlinks even in a hoisted layout.
+    // Windows extraction (Explorer, tar) cannot create them without extra
+    // privileges, so drop links that the profile root already satisfies and
+    // materialise anything else as a real copy.
+    const normalizeProfileLinks = root => {
+      let removed = 0
+      let materialized = 0
+      const walk = directory => {
+        for (const entry of readdirSync(directory, { withFileTypes: true })) {
+          const full = join(directory, entry.name)
+          if (entry.isSymbolicLink()) {
+            const target = realpathSync(full)
+            if (target.startsWith(join(root, 'node_modules') + sep)) {
+              rmSync(full, { force: true })
+              removed++
+            } else {
+              const staged = full + '.sfwork-real'
+              rmSync(staged, { recursive: true, force: true })
+              cpSync(target, staged, { recursive: true, dereference: true })
+              rmSync(full, { force: true })
+              renameSync(staged, full)
+              materialized++
+            }
+            continue
+          }
+          if (entry.isDirectory()) walk(full)
+        }
+      }
+      walk(root)
+      return { removed, materialized }
+    }
     // Windows extraction fails past MAX_PATH (260) once the user's target
     // directory is added. Prune deep documentation and any remaining overlong
     // entry so both the ZIP and the NSIS installer stay inside the limit.
@@ -178,6 +209,8 @@ if (!prepared) {
           throw new Error('Bundled enterprise plugin is missing ' + name)
       }
     }
+    const links = normalizeProfileLinks(profile)
+    console.log(`Normalised profile links: removed ${links.removed}, materialised ${links.materialized}`)
     const pruned = pruneLongPaths(profile)
     console.log(`Pruned ${pruned.removed} overlong profile entries; longest remaining path is ${pruned.longest} characters`)
     const patches = RELEASE_PACKAGES.filter(name => !PRODUCT_PACKAGES.includes(name) && !ENTERPRISE_PACKAGES.includes(name))
