@@ -1,5 +1,6 @@
 import { ShellAppearance } from '../components/ShellAppearance.js';
 import { installFreshSessionNavigation } from './fresh-session.js';
+import { installShellCleanup } from './shell-cleanup.js';
 import type { Context } from '@deepseek-ai/cordis';
 import type {} from '@deepseek-ai/dsh-api-remotes/client';
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client';
@@ -29,6 +30,7 @@ const productViews: Readonly<Record<string, string>> = {
 
 export function apply(ctx: Context): void {
   installFreshSessionNavigation(ctx);
+  ctx.effect(() => installShellCleanup(), 'sfwork.shell-cleanup');
   let legacyBrowserEnabled = false;
   ctx.effect(() => {
     let disposed = false;
