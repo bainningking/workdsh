@@ -40,6 +40,19 @@ jobs:
         env:
           DSH_PACKAGE_CHECK_ALREADY_RAN: '1'
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Build the fast self-extracting portable
+        shell: pwsh
+        run: |
+          $seven = "C:\Program Files\7-Zip\7z.exe"
+          if (!(Test-Path $seven)) { $seven = "C:\Program Files (x86)\7-Zip\7z.exe" }
+          if (!(Test-Path $seven)) { choco install 7zip -y --no-progress; $seven = "C:\Program Files\7-Zip\7z.exe" }
+          $version = (Get-Content apps/desktop/package.json | ConvertFrom-Json).version
+          $out = Join-Path (Get-Location).Path "apps/desktop/dist/SFWork-$version-x64-Portable-SFX.exe"
+          Push-Location apps/desktop/dist/win-unpacked
+          & $seven a -mx=1 -sfx $out *
+          Pop-Location
+          if (!(Test-Path $out)) { throw "SFX build failed" }
+          Get-Item $out | Select-Object Name, Length
       - name: Verify bundled runtime resolves its dependencies
         shell: bash
         run: |
@@ -59,4 +72,6 @@ jobs:
           tag_name: desktop-build-${{ github.run_number }}
           name: SFWork Desktop build ${{ github.run_number }}
           body: Automated Windows build from ${{ github.sha }}.
-          files: apps/desktop/dist/**/*Setup.exe
+          files: |
+            apps/desktop/dist/**/*Setup.exe
+            apps/desktop/dist/**/*Portable-SFX.exe
