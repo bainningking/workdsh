@@ -8,6 +8,7 @@ import type { SkillTaskKind } from './drafts.js';
 import type { SkillManagementClient } from './management.js';
 import { ImportSkillModal } from './ImportSkillModal.js';
 import { SkillHubPanel } from './SkillHubPanel.js';
+import { PluginManagerDialog, type PluginManagerApi } from './PluginManagerTab.js';
 import { skillsActionsCss, skillsCss, skillsMarketCss } from './styles.js';
 
 type SkillsPanelInjected = {
@@ -17,8 +18,8 @@ type SkillsPanelInjected = {
   startSkillTrial: (name: string) => Promise<void>;
   /** Switch the shared capability center to another registered panel (e.g. experts). */
   openCapability: (key: string) => void;
-  /** Open the official plugin-management panel (「插件」). */
-  openPlugins: () => void;
+  /** Installed-plugin management backed by the official plugin manager. */
+  pluginManager: PluginManagerApi;
   hasCapability: (key: string) => boolean;
 };
 type SkillsPanelProps = PropsRuntime<'main'> & InjectFace<SkillsPanelInjected>;
@@ -41,7 +42,7 @@ function SkillMark({ name, title, iconUrl, large }: { name: string; title?: stri
   return <span className={`skill-mark${large ? ' large' : ''}`} aria-hidden style={toneOf(name)}>{label}</span>;
 }
 
-export function SkillsPanel({ toggleNavigation, management, startSkillTask, startSkillTrial, openCapability, openPlugins, hasCapability }: SkillsPanelProps) {
+export function SkillsPanel({ toggleNavigation, management, startSkillTask, startSkillTrial, openCapability, pluginManager, hasCapability }: SkillsPanelProps) {
   const [skills, setSkills] = useState<readonly ManagedSkillSummary[]>([]);
   const [catalog, setCatalog] = useState<SkillCatalogSummary>();
   const [category, setCategory] = useState(ALL);
@@ -64,6 +65,7 @@ export function SkillsPanel({ toggleNavigation, management, startSkillTask, star
   const [importOpen, setImportOpen] = useState(false);
   const [addMenuOpen, setAddMenuOpen] = useState(false);
   const [actionMenu, setActionMenu] = useState<string>();
+  const [pluginsOpen, setPluginsOpen] = useState(false);
   const [batchMode, setBatchMode] = useState(false);
   const [selectedNames, setSelectedNames] = useState<readonly string[]>([]);
   const [confirmBatchUninstall, setConfirmBatchUninstall] = useState(false);
@@ -257,7 +259,7 @@ export function SkillsPanel({ toggleNavigation, management, startSkillTask, star
         const enabled = active || (plugins ? hasCapability('plugins') : target !== undefined && hasCapability(target));
         return <button key={key} className={`cap-tab ${active ? 'active' : ''}`} disabled={!enabled}
           aria-current={active ? 'page' : undefined}
-          onClick={() => { if (active) return; if (plugins) openPlugins(); else if (target) openCapability(target); }}>{plugins ? null : icon(key)}{label}</button>;
+          onClick={() => { if (active) return; if (plugins) { setPluginsOpen(true); return; } if (target) openCapability(target); }}>{plugins ? null : icon(key)}{label}</button>;
       })}
       <Input ref={search} className="search" aria-label="搜索技能" placeholder="搜索技能" value={query} onChange={event => setQuery(event.currentTarget.value)} />
       <Button ref={installedEntry} className="installed-count" aria-label={`查看我安装的 ${skills.length} 个技能`} onClick={openInstalled}>我安装的 {skills.length}</Button>
@@ -304,5 +306,6 @@ export function SkillsPanel({ toggleNavigation, management, startSkillTask, star
     <Modal open={confirmBatchUninstall} label="确认批量卸载技能" className="confirm-dialog" onClose={() => setConfirmBatchUninstall(false)}><div><h2>卸载所选 {selectedNames.length} 个技能？</h2><p>每个成功卸载的技能会分别进入可恢复目录；失败项会保留选择并显示原因。</p><div className="confirm-actions"><Button onClick={() => setConfirmBatchUninstall(false)}>取消</Button><Button tone="danger" className="danger solid" onClick={() => void runBatch('uninstall')}>确认卸载</Button></div></div></Modal>
     <Modal open={trashOpen} label="最近卸载的技能" className="trash-dialog" onClose={() => setTrashOpen(false)}><h2>最近卸载</h2>{trash.length ? <div className="trash-list">{trash.map(entry => <div key={entry.id}><div><strong>{entry.name}</strong><small>{new Date(entry.removedAt).toLocaleString()} · {entry.previousState === 'enabled' ? '原为启用' : '原为停用'}</small></div><Button disabled={busy} onClick={() => void restore(entry)}>恢复</Button></div>)}</div> : <p className="muted">没有可恢复的技能。</p>}{error && <p className="error" role="alert">{error}</p>}</Modal>
     <ImportSkillModal open={importOpen} management={management} onClose={() => setImportOpen(false)} onInstalled={async name => { await refresh(); await openDetail(name); }} />
+    <PluginManagerDialog open={pluginsOpen} api={pluginManager} close={() => setPluginsOpen(false)} />
   </section>;
 }

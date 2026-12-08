@@ -15,6 +15,7 @@ import type {} from '@deepseek-ai/dsh-client-ui-workspace/client';
 import type {} from '@deepseek-ai/dsh-client-ui-slots';
 import { PendingSkillDraft, pendingDraftKey, skillManagementDraft, skillTaskDrafts, type SkillTaskKind } from './client/drafts.js';
 import { SkillsPanel } from './client/SkillsPanel.js';
+import type { PluginManagerApi } from './client/PluginManagerTab.js';
 import { createSkillManagementClient } from './client/management.js';
 import { SkillNavigationIcon } from './client/SkillNavigationIcon.js';
 
@@ -91,9 +92,45 @@ export function apply(ctx: Context): void {
     ctx.layout.selectPanel(null);
   };
   const openCapability = (key: string): void => { ctx.layout.selectPanel(key as Parameters<typeof ctx.layout.selectPanel>[0]); };
-  const openPlugins = (): void => { ctx.layout.selectPanel('plugins' as Parameters<typeof ctx.layout.selectPanel>[0]); };
+  const pluginManager: PluginManagerApi = {
+    list: async () => {
+      const manager = (ctx.remote as unknown as { pluginManager: PluginManagerRemote }).pluginManager
+      const [bundles, plugins] = await Promise.all([manager.listBundles(), manager.listPlugins()])
+      if (!bundles.ok) throw new Error(bundles.error?.message ?? '读取插件失败')
+      const live = new Map((plugins.value ?? []).map(row => [row.entryId, row]))
+      return (bundles.value ?? []).map(bundle => ({
+        name: bundle.name,
+        version: bundle.installTarget?.version,
+        enabled: Boolean(bundle.enabled ?? live.get(bundle.name)?.enabled),
+        removable: Boolean(bundle.removable),
+        official: Boolean(bundle.official),
+      }))
+    },
+    toggle: async (name, enabled) => {
+      const manager = (ctx.remote as unknown as { pluginManager: PluginManagerRemote }).pluginManager
+      const result = await manager.setPluginEnabled(name, enabled)
+      if (!result.ok) throw new Error(result.error?.message ?? '操作失败')
+    },
+    remove: async name => {
+      const manager = (ctx.remote as unknown as { pluginManager: PluginManagerRemote }).pluginManager
+      const result = await manager.removeBundle(name)
+      if (!result.ok) throw new Error(result.error?.message ?? '卸载失败')
+    },
+    install: async spec => {
+      const manager = (ctx.remote as unknown as { pluginManager: PluginManagerRemote }).pluginManager
+      const result = await manager.installBundle(spec, { enabled: true, requestId: crypto.randomUUID() })
+      if (!result.ok) throw new Error(result.error?.message ?? '安装失败')
+    },
+  };
+  interface PluginManagerRemote {
+    listBundles: () => Promise<{ ok: boolean; value?: Array<{ name: string; enabled?: boolean; removable?: boolean; official?: boolean; installTarget?: { version?: string } }>; error?: { message?: string } }>
+    listPlugins: () => Promise<{ ok: boolean; value?: Array<{ entryId: string; enabled?: boolean }> }>
+    setPluginEnabled: (entryId: string, enabled: boolean) => Promise<{ ok: boolean; error?: { message?: string } }>
+    removeBundle: (name: string) => Promise<{ ok: boolean; error?: { message?: string } }>
+    installBundle: (spec: string, options: { enabled: boolean; requestId: string }) => Promise<{ ok: boolean; error?: { message?: string } }>
+  }
   const hasCapability = (key: string): boolean => ctx.slots.entriesOfSlot('main').some(entry => entry.options.key === key);
-  ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'sfwork-skills', inject: () => ({ toggleNavigation: () => ctx.layout.toggleSidebar(), management, startSkillTask, startSkillTrial, openCapability, openPlugins, hasCapability }) }, SkillsPanel));
+  ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'sfwork-skills', inject: () => ({ toggleNavigation: () => ctx.layout.toggleSidebar(), management, startSkillTask, startSkillTrial, openCapability, pluginManager, hasCapability }) }, SkillsPanel));
   ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
     name: 'sidebar.panellist', id: 'sfwork-skills', label: 'AI 资产', order: 30,
   }, SkillNavigationIcon));
