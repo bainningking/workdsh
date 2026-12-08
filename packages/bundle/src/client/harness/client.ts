@@ -1,6 +1,5 @@
 import { ShellAppearance } from '../components/ShellAppearance.js';
 import { installFreshSessionNavigation } from './fresh-session.js';
-import { communityMarketView, type MarketHost } from '../components/CommunityMarket.js';
 import type { Context } from '@deepseek-ai/cordis';
 import type {} from '@deepseek-ai/dsh-api-remotes/client';
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client';
@@ -16,10 +15,6 @@ import { DiagnosticsPanel, type Inventory } from '../components/DiagnosticsPanel
 import { NavigationLocation } from '../components/NavigationLocation.js';
 import { AgentBrowserPage, agentBrowserKind, readAgentBrowserFrame } from '../components/AgentBrowserPage.js';
 
-declare module '@deepseek-ai/cordis' {
-  interface Context { market: MarketHost; }
-}
-
 declare module '@deepseek-ai/dsh-client-ui-sidebar-right/client' {
   interface SidebarRightTabParamsMap { 'sfwork-agent-browser': Record<string, never>; }
 }
@@ -34,15 +29,6 @@ const productViews: Readonly<Record<string, string>> = {
 
 export function apply(ctx: Context): void {
   installFreshSessionNavigation(ctx);
-  ctx.inject(['market'], scope => {
-    if (scope.market.version !== 1) return;
-    scope.market.setSettingsVisible(false);
-    scope.effect(() => () => scope.market.setSettingsVisible(true), 'sfwork.community-market.settings-visibility');
-    scope.slots.inject('plugins.item', () => scope.slots.register({
-      name: 'plugins.item', id: 'sfwork-community-market', order: -100,
-      label: '发现社区插件',
-    }, communityMarketView(scope.market)));
-  });
   let legacyBrowserEnabled = false;
   ctx.effect(() => {
     let disposed = false;
