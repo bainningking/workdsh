@@ -179,7 +179,6 @@ if (!prepared) {
             const normalized = rel.replaceAll('\\', '/')
             const runtimeResource = /\/resources\//iu.test(normalized)
             const prunable = /\.map$/iu.test(entry.name)
-              || /\.d\.ts$/iu.test(entry.name)
               || (!runtimeResource && /\.md$/iu.test(entry.name) && !/^(license|notice|copying|third)/iu.test(entry.name))
             if (prunable) { rmSync(full, { force: true }); removed++; continue }
           }
