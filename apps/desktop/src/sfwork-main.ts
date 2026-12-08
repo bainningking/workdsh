@@ -1,4 +1,4 @@
-import {composeInstalledEnterprisePlugins,installedEnterprisePlugins} from './enterprise-plugins.ts'
+import {composeInstalledEnterprisePlugins,enterprisePluginNames,installedEnterprisePlugins} from './enterprise-plugins.ts'
 /** Minimal Electron carrier for the bundled SFWork release profile. */
 
 import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron'
@@ -401,9 +401,29 @@ function connectEntryNavigation(entry: BrowserWindow): void {
   })
 }
 
+/** Bundled DSH version, shared by plugin detection and composition. */
+function bundledDshVersion():string {
+ return JSON.parse(readFileSync(join(bundledProfileDirectory(),'node_modules','@deepseek-ai','dsh','package.json'),'utf8')).version
+}
+
+/**
+ * Single-mode builds ship the enterprise packages inside the immutable bundled
+ * profile; personal builds install them into the member runtime profile. Look
+ * in the bundled profile first so a managed install can log in without asking
+ * the member to install a plugin by hand.
+ */
+function enterprisePluginSource(version:string):string {
+ const bundled=bundledProfileDirectory()
+ try{ if(installedEnterprisePlugins(bundled,version).length===enterprisePluginNames.length) return bundled }catch{}
+ return join(runtimeHome(),'profiles',PROFILE_NAME)
+}
+
 function enterprisePluginAvailable():boolean {
- try{return installedEnterprisePlugins(join(runtimeHome(),'profiles',PROFILE_NAME),JSON.parse(readFileSync(join(bundledProfileDirectory(),'node_modules','@deepseek-ai','dsh','package.json'),'utf8')).version).includes('sfwork-provider-identity-enterprise')}
- catch{return false}
+ const version=bundledDshVersion()
+ for(const profile of [bundledProfileDirectory(),join(runtimeHome(),'profiles',PROFILE_NAME)]){
+  try{ if(installedEnterprisePlugins(profile,version).includes('sfwork-provider-identity-enterprise')) return true }catch{}
+ }
+ return false
 }
 
 async function activateEnterprise(existingHome: boolean): Promise<void> {
@@ -411,7 +431,7 @@ async function activateEnterprise(existingHome: boolean): Promise<void> {
   if (!session) throw new Error('请重新登录企业账号')
   await session.login.verify()
   if (quitRequested) throw new Error('启动已取消')
-  const pluginNames=await composeInstalledEnterprisePlugins(join(runtimeHome(),'profiles',PROFILE_NAME),join(session.home,'profiles',PROFILE_NAME),JSON.parse(readFileSync(join(bundledProfileDirectory(),'node_modules','@deepseek-ai','dsh','package.json'),'utf8')).version,bundledNodeExecutable(),join(bundledPrimaryRuntime(),'dependencies','pnpm','bin','pnpm.cjs'))
+  const pluginNames=await composeInstalledEnterprisePlugins(enterprisePluginSource(bundledDshVersion()),join(session.home,'profiles',PROFILE_NAME),bundledDshVersion(),bundledNodeExecutable(),join(bundledPrimaryRuntime(),'dependencies','pnpm','bin','pnpm.cjs'))
   if(quitRequested||enterprise!==session)throw new Error('企业启动已取消')
   const manifest = join(session.home, 'profiles', PROFILE_NAME, 'package.json')
   const selected = JSON.parse(readFileSync(manifest, 'utf8')) as { dsh?: { profile?: { bundles?: string[] } } }
@@ -436,7 +456,7 @@ async function activateEnterprise(existingHome: boolean): Promise<void> {
     if (verifying || switching) return
     verifying = true
     void session.login.verify().then(()=>{
-      const current=installedEnterprisePlugins(join(runtimeHome(),'profiles',PROFILE_NAME),JSON.parse(readFileSync(join(bundledProfileDirectory(),'node_modules','@deepseek-ai','dsh','package.json'),'utf8')).version)
+      const current=installedEnterprisePlugins(join(session.home,'profiles',PROFILE_NAME),bundledDshVersion())
       if(pluginNames.some(name=>!current.includes(name)))throw new Error('企业插件已卸载，请重新安装后登录')
     }).catch(() => {
       dialog.showErrorBox('企业认证不可用', '企业账号已过期、被撤销、后台不可达或企业插件已卸载。本机企业运行将停止，请检查后重新登录。')
