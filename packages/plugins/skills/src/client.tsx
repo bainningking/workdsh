@@ -91,8 +91,9 @@ export function apply(ctx: Context): void {
     ctx.layout.selectPanel(null);
   };
   const openCapability = (key: string): void => { ctx.layout.selectPanel(key as Parameters<typeof ctx.layout.selectPanel>[0]); };
+  const openPlugins = (): void => { ctx.layout.selectPanel('plugins' as Parameters<typeof ctx.layout.selectPanel>[0]); };
   const hasCapability = (key: string): boolean => ctx.slots.entriesOfSlot('main').some(entry => entry.options.key === key);
-  ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'sfwork-skills', inject: () => ({ toggleNavigation: () => ctx.layout.toggleSidebar(), management, startSkillTask, startSkillTrial, openCapability, hasCapability }) }, SkillsPanel));
+  ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: 'sfwork-skills', inject: () => ({ toggleNavigation: () => ctx.layout.toggleSidebar(), management, startSkillTask, startSkillTrial, openCapability, openPlugins, hasCapability }) }, SkillsPanel));
   ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
     name: 'sidebar.panellist', id: 'sfwork-skills', label: 'AI 资产', order: 30,
   }, SkillNavigationIcon));

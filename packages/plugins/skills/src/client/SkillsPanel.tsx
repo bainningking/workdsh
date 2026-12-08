@@ -17,6 +17,8 @@ type SkillsPanelInjected = {
   startSkillTrial: (name: string) => Promise<void>;
   /** Switch the shared capability center to another registered panel (e.g. experts). */
   openCapability: (key: string) => void;
+  /** Open the official plugin-management panel (「插件」). */
+  openPlugins: () => void;
   hasCapability: (key: string) => boolean;
 };
 type SkillsPanelProps = PropsRuntime<'main'> & InjectFace<SkillsPanelInjected>;
@@ -39,7 +41,7 @@ function SkillMark({ name, title, iconUrl, large }: { name: string; title?: stri
   return <span className={`skill-mark${large ? ' large' : ''}`} aria-hidden style={toneOf(name)}>{label}</span>;
 }
 
-export function SkillsPanel({ toggleNavigation, management, startSkillTask, startSkillTrial, openCapability, hasCapability }: SkillsPanelProps) {
+export function SkillsPanel({ toggleNavigation, management, startSkillTask, startSkillTrial, openCapability, openPlugins, hasCapability }: SkillsPanelProps) {
   const [skills, setSkills] = useState<readonly ManagedSkillSummary[]>([]);
   const [catalog, setCatalog] = useState<SkillCatalogSummary>();
   const [category, setCategory] = useState(ALL);
@@ -217,7 +219,7 @@ export function SkillsPanel({ toggleNavigation, management, startSkillTask, star
   const available = matchingEntries.filter(entry => inCategory(entry.categories));
   const filtered = matchingSkills.filter(skill => inCategory(skill.categories));
   const installedFiltered = skills.filter(skill => `${skill.name} ${skill.title ?? ''} ${skill.localizedDescription ?? skill.description} ${skill.whenToUse ?? ''}`.toLowerCase().includes(installedQuery.trim().toLowerCase()));
-  const capabilityTabs = [['experts', '专家'], ['skills', '技能'], ['connectors', '连接器']] as const;
+  const capabilityTabs = [['experts', '专家'], ['skills', '技能'], ['connectors', '连接器'], ['plugins', '插件']] as const;
   const capabilityKey: Record<string, string> = { experts: 'sfwork-experts', skills: 'sfwork-skills', connectors: 'sfwork-connectors' };
   const countsLine = <div role="status" aria-live="polite" className={error ? 'error counts' : notice ? 'notice counts' : 'muted counts'}>{busy ? '正在读取…' : error || notice || `共 ${skills.length} 个已安装技能 · 当前显示 ${view === 'installed' ? installedFiltered.length : filtered.length} 个`}</div>;
   const batchBar = <div className="batch-bar" role="toolbar" aria-label="批量管理技能"><span>已选择 {selectedNames.length} 项</span><Button disabled={!selectedNames.length || busy} onClick={() => void runBatch('enable')}>启用</Button><Button disabled={!selectedNames.length || busy} onClick={() => void runBatch('disable')}>停用</Button><Button tone="danger" className="danger" disabled={!selectedNames.length || busy} onClick={() => setConfirmBatchUninstall(true)}>卸载</Button></div>;
@@ -251,10 +253,11 @@ export function SkillsPanel({ toggleNavigation, management, startSkillTask, star
       {capabilityTabs.map(([key, label]) => {
         const active = key === 'skills';
         const target = capabilityKey[key];
-        const enabled = active || (target !== undefined && hasCapability(target));
+        const plugins = key === 'plugins';
+        const enabled = active || (plugins ? hasCapability('plugins') : target !== undefined && hasCapability(target));
         return <button key={key} className={`cap-tab ${active ? 'active' : ''}`} disabled={!enabled}
           aria-current={active ? 'page' : undefined}
-          onClick={() => { if (!active && target) openCapability(target); }}>{icon(key)}{label}</button>;
+          onClick={() => { if (active) return; if (plugins) openPlugins(); else if (target) openCapability(target); }}>{plugins ? null : icon(key)}{label}</button>;
       })}
       <Input ref={search} className="search" aria-label="搜索技能" placeholder="搜索技能" value={query} onChange={event => setQuery(event.currentTarget.value)} />
       <Button ref={installedEntry} className="installed-count" aria-label={`查看我安装的 ${skills.length} 个技能`} onClick={openInstalled}>我安装的 {skills.length}</Button>
