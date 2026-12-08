@@ -29,7 +29,7 @@ const css = `
 .wd-plugins .empty{color:var(--dsw-alias-label-tertiary,#8a919c);padding:24px 0;text-align:center}
 `;
 
-function PluginManager({ api, close }: { api: PluginManagerApi; close: () => void }) {
+export function PluginManagerTab({ api }: { api: PluginManagerApi }) {
   const [rows, setRows] = useState<ManagedPlugin[]>([]);
   const [spec, setSpec] = useState('');
   const [busy, setBusy] = useState(false);
@@ -56,7 +56,6 @@ function PluginManager({ api, close }: { api: PluginManagerApi; close: () => voi
       <Input className="grow" value={spec} placeholder="输入插件包名或本地 .tgz 路径" onChange={event => setSpec(event.currentTarget.value)} />
       <Button disabled={busy || !spec.trim()} onClick={() => void run('已提交安装', async () => { await api.install(spec.trim()); setSpec(''); })}>安装</Button>
       <Button disabled={busy} onClick={() => void refresh()}>刷新</Button>
-      <Button onClick={close}>关闭</Button>
     </div>
     {error && <p className="err" role="alert">{error}</p>}
     {notice && <p className="muted" role="status">{notice}</p>}
@@ -71,6 +70,6 @@ function PluginManager({ api, close }: { api: PluginManagerApi; close: () => voi
 
 export function PluginManagerDialog({ open, api, close }: { open: boolean; api: PluginManagerApi; close: () => void }) {
   return <Modal open={open} label="插件管理" className="skill-detail-dialog" onClose={close}>
-    <PluginManager api={api} close={close} />
+    <PluginManagerTab api={api} />
   </Modal>;
 }
