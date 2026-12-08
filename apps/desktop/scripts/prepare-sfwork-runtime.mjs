@@ -69,7 +69,8 @@ function verifyInstalled() {
   if (config.error || config.status !== 0) throw new Error('Official runtime composition failed: ' + (config.error ?? config.stderr))
   verifyOfficialWebPackages(manifest, profile, config.stdout)
   verifyDefaultComposition(config.stdout)
-  for (const id of ['skillhub', 'dsh-market']) {
+  // The shipped catalog keeps SkillHub; the third-party plugin market is intentionally absent.
+  for (const id of ['skillhub']) {
     if (!config.stdout.includes('id: ' + id)) throw new Error('Missing community catalog integration: ' + id)
   }
   for (const id of ['sfwork-installation-probe', 'sfwork-identity-local', 'sfwork-access', 'sfwork-audit', 'sfwork-workbenches']) {
