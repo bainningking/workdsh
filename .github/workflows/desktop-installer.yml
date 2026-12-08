@@ -49,7 +49,7 @@ jobs:
           $version = (Get-Content apps/desktop/package.json | ConvertFrom-Json).version
           $out = Join-Path (Get-Location).Path "apps/desktop/dist/SFWork-$version-x64-Portable-SFX.exe"
           Push-Location apps/desktop/dist/win-unpacked
-          & $seven a -mx=1 -sfx $out *
+          & $seven a -mx=0 -sfx $out *
           Pop-Location
           if (!(Test-Path $out)) { throw "SFX build failed" }
           Get-Item $out | Select-Object Name, Length
